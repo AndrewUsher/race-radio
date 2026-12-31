@@ -48,3 +48,38 @@ test("bounded monotone beats", () => {
     ).toBe(true);
   }
 });
+import { project } from "../Artwork";
+test("exclude pauses and jumps from distance and moving time", () => {
+  const run = analyze({
+    segments: [
+      [
+        line[0],
+        line[1],
+        { ...line[1], time: 20000 },
+        { ...line[1], time: 30000 },
+        line[4],
+        { ...line[5], lon: 12 },
+      ],
+    ],
+    skipped: 0,
+  });
+  expect(run.moving).toBe(20);
+  expect(run.breaks).toBe(1);
+  expect(run.elapsed).toBe(50);
+  expect(run.d).toBeCloseTo(148, 0);
+  expect(timeline(run).some((b) => b.rest)).toBe(true);
+  expect(project(run).path.match(/M/g)).toHaveLength(2);
+});
+test("unwrap the date line", () => {
+  const run = analyze({
+    segments: [
+      [
+        { lat: 0, lon: 179.9999, time: 0 },
+        { lat: 0, lon: -179.9999, time: 10000 },
+      ],
+    ],
+    skipped: 0,
+  });
+  expect(run.d).toBeCloseTo(22, 0);
+  expect(project(run).path).not.toMatch(/NaN|Infinity/);
+});

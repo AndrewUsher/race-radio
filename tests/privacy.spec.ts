@@ -10,17 +10,15 @@ test("local GPX never leaves the page", async ({ page }) => {
     requests.push(route.request().url());
     return route.abort();
   });
-  await page
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "canary.gpx",
-      mimeType: "application/xml",
-      buffer: Buffer.from(
-        readFileSync("fixtures/hill.gpx", "utf8")
-          .replace("<trk>", "<trk><name>canary</name>")
-          .replaceAll('lat="0"', 'lat="0.00000123"'),
-      ),
-    });
+  await page.locator("input[type=file]").setInputFiles({
+    name: "canary.gpx",
+    mimeType: "application/xml",
+    buffer: Buffer.from(
+      readFileSync("fixtures/hill.gpx", "utf8")
+        .replace("<trk>", "<trk><name>canary</name>")
+        .replaceAll('lat="0"', 'lat="0.00000123"'),
+    ),
+  });
   await page.getByRole("button", { name: "Play", exact: true }).click();
   await page.getByText("Try another run").click();
   expect(requests).toEqual([]);

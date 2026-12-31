@@ -1,5 +1,11 @@
 @import "@fontsource/barlow-condensed/latin-800-italic.css";
-@import "@fontsource-variable/dm-sans";
+@font-face {
+  font-family: "DM Sans Variable";
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2")
+    format("woff2");
+}
 :root {
   --paper: #f6f4eb;
   --ink: #171813;

@@ -47,7 +47,7 @@ export function Save({ buffer }: { buffer: AudioBuffer }) {
         Download WAV
       </button>
       {error && <div role="alert">Free some memory and try again.</div>}
-      <small>If the file opens, use Share → Save to Files.</small>
+      <small>If the file opens, use Share and then Save to Files.</small>
     </div>
   );
 }
