@@ -55,6 +55,11 @@ export function stats(run: Activity) {
     ["Elapsed", clock(run.elapsed)],
     ["Moving pace", clock(Math.round(run.pace)) + "/km"],
     ["Ascent", run.gain === undefined ? "—" : Math.round(run.gain) + " m"],
+    ["Descent", run.loss === undefined ? "—" : Math.round(run.loss) + " m"],
+    [
+      "Strongest climb",
+      run.strongestClimb === undefined ? "—" : Math.round(run.strongestClimb) + " m",
+    ],
   ];
 }
 export function Artwork({
