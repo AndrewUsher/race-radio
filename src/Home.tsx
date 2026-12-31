@@ -1,11 +1,5 @@
 import { useRef, useState } from "react";
-import {
-  Upload,
-  LockKeyhole,
-  ArrowUpRight,
-  Play,
-  AudioLines,
-} from "lucide-react";
+import { Upload, LockKeyhole, Play, AudioLines } from "lucide-react";
 import "./style.css";
 export function example(hill: boolean) {
   const points = Array.from({ length: 501 }, (_, i) => {
@@ -99,7 +93,7 @@ export function Header() {
           if (el) el.open = true;
         }}
       >
-        How it works <ArrowUpRight size={17} />
+        How it works
       </a>
     </header>
   );
