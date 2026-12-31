@@ -134,7 +134,19 @@ export function Player({
     return () => cancelAnimationFrame(id);
   }, [playing, player, onTime]);
   return (
-    <section aria-label="Playback">
+    <section aria-label="Playback" tabIndex={0} onKeyDown={(e) => {
+      if (e.target !== e.currentTarget) return;
+      if (e.key === " ") {
+        e.preventDefault();
+        if (playing) { player.pause(); announce("Playback paused."); sync(); }
+        else void play();
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        player.seek(player.position + (e.key === "ArrowRight" ? 5 : -5));
+        sync();
+      }
+    }}>
+      <small>Focus playback, then use Space to play or pause and arrow keys to seek 5 seconds.</small>
       <div className="transport">
         <span>{clock(time)}</span>
         <input
