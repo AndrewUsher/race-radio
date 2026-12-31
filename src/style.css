@@ -393,3 +393,25 @@ summary {
     display: none;
   }
 }
+@media (forced-colors: active) {
+  button,
+  a,
+  select,
+  input,
+  summary {
+    forced-color-adjust: auto;
+  }
+  .primary,
+  .secondary {
+    border: 1px solid ButtonText;
+    color: ButtonText;
+    background: ButtonFace;
+    box-shadow: none;
+  }
+  :focus-visible {
+    outline-color: Highlight;
+  }
+  .art {
+    border: 1px solid CanvasText;
+  }
+}
