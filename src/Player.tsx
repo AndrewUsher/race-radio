@@ -175,7 +175,7 @@ export function Player({
         <button aria-label={time >= buffer.duration ? "Replay" : "Restart"} onClick={() => void play(true)}>
           <RotateCcw />
         </button>
-        <Volume2 />
+        <label className="volume-control"><Volume2 aria-hidden="true" /> Volume</label>
         <label>Speed <select aria-label="Playback speed" value={rate} onChange={(e) => {
           const next = Number(e.target.value);
           if (player.source) {
