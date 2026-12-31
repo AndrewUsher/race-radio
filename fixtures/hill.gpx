@@ -1,0 +1,5 @@
+<gpx version="1.1" creator="Race Radio" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>
+<trkpt lat="0" lon="0"><ele>0</ele><time>2025-01-01T00:00:00Z</time></trkpt>
+<trkpt lat="0" lon=".0002"><ele>0</ele><time>2025-01-01T00:00:10Z</time></trkpt>
+<trkpt lat=".0004" lon=".0002"><ele>6</ele><time>2025-01-01T00:00:20Z</time></trkpt>
+</trkseg></trk></gpx>
