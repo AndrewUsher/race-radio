@@ -82,7 +82,8 @@ export function Player({
   const [time, set] = useState(0),
     [playing, toggle] = useState(false),
     [error, fail] = useState(""),
-    [rate, setRate] = useState(1);
+    [rate, setRate] = useState(1),
+    [announcement, announce] = useState("");
   function sync() {
     set(player.position);
     onTime?.(player.position);
@@ -100,6 +101,7 @@ export function Player({
         }
       };
       sync();
+      announce(restart ? "Track restarted." : "Playback started.");
     } catch {
       fail("Playback unavailable. Check audio settings and try again.");
     }
@@ -156,6 +158,7 @@ export function Player({
           onClick={() => {
             if (playing) {
               player.pause();
+              announce("Playback paused.");
               sync();
             } else void play();
           }}
@@ -204,7 +207,7 @@ export function Player({
           }}
         />
       </div>
-      <div role={error ? "status" : "alert"}>{error}</div>
+      <div role="status" aria-live="polite">{error || announcement}</div>
     </section>
   );
 }
