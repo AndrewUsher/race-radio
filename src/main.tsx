@@ -20,6 +20,7 @@ type State =
 function App() {
   const [state, set] = useState<State>({ phase: "home" });
   const [energy, setEnergy] = useState<Energy>("balanced");
+  const [duration, setDuration] = useState(60);
   const generation = useRef(0);
   const pending = useRef(Promise.resolve());
   const content = useRef<HTMLDivElement>(null);
@@ -63,7 +64,7 @@ function App() {
     const current = () => id === generation.current;
     try {
       set({ phase: "Composing" });
-      const score = compose(timeline(run), profile.current);
+      const score = compose(timeline(run), profile.current, duration);
       set({ phase: "Rendering" });
       const buffer = await render(score, current);
       if (current()) set({ phase: "ready", track: { run, score, buffer } });
@@ -82,6 +83,11 @@ function App() {
             <h1>Review your run</h1>
             <dl>{stats(state.run).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
             <p>{state.run.steps.length} usable points · {state.run.gain === undefined ? "Elevation unavailable" : "Elevation available"}</p>
+            <label className="duration-choice">Track length
+              <select value={duration} onChange={(e) => setDuration(Number(e.target.value))}>
+                <option value="45">45 seconds</option><option value="60">1 minute</option><option value="75">1 minute 15 seconds</option>
+              </select>
+            </label>
             <button className="primary" onClick={() => void generate(state.run)}>Create soundtrack</button>
             <button className="again" onClick={() => { generation.current++; set({ phase: "home" }); }}>Cancel</button>
           </main>
