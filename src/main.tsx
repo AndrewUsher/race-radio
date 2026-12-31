@@ -14,6 +14,7 @@ import { render } from "./audio/render";
 export type Track = { run: Activity; score: Score; buffer: AudioBuffer };
 type State =
   | { phase: "home"; error?: string }
+  | { phase: "preview"; run: Activity }
   | { phase: "Reading" | "Composing" | "Rendering" }
   | { phase: "ready"; track: Track };
 function App() {
@@ -28,8 +29,10 @@ function App() {
       window.scrollTo(0, 0);
     }
   }, [state.phase]);
-  function load(file: File, profile: Energy) {
+  const profile = useRef<Energy>(energy);
+  function load(file: File, selected: Energy) {
     const id = ++generation.current;
+    profile.current = selected;
     const current = () => id === generation.current;
     set({ phase: "Reading" });
     pending.current = pending.current.then(async () => {
@@ -39,14 +42,8 @@ function App() {
           throw Error("Use a current browser with Web Audio support.");
         const data = await read(file);
         if (!current()) return;
-        set({ phase: "Composing" });
-        await new Promise((r) => setTimeout(r, 20));
-        if (!current()) return;
-        const run = analyze(data),
-          score = compose(timeline(run), profile);
-        set({ phase: "Rendering" });
-        const buffer = await render(score, current);
-        if (current()) set({ phase: "ready", track: { run, score, buffer } });
+        const run = analyze(data);
+        if (current()) set({ phase: "preview", run });
       } catch (e) {
         if (current())
           set({
@@ -61,12 +58,33 @@ function App() {
       }
     });
   }
+  async function generate(run: Activity) {
+    const id = ++generation.current;
+    const current = () => id === generation.current;
+    try {
+      set({ phase: "Composing" });
+      const score = compose(timeline(run), profile.current);
+      set({ phase: "Rendering" });
+      const buffer = await render(score, current);
+      if (current()) set({ phase: "ready", track: { run, score, buffer } });
+    } catch (e) {
+      if (current()) set({ phase: "home", error: e instanceof Error ? e.message : "Unable to create audio." });
+    }
+  }
   return (
     <>
       <Header />
       <div ref={content} tabIndex={-1}>
         {state.phase === "home" ? (
           <Home load={load} error={state.error} energy={energy} setEnergy={setEnergy} />
+        ) : state.phase === "preview" ? (
+          <main className="studio">
+            <h1>Review your run</h1>
+            <dl>{stats(state.run).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
+            <p>{state.run.steps.length} usable points · {state.run.gain === undefined ? "Elevation unavailable" : "Elevation available"}</p>
+            <button className="primary" onClick={() => void generate(state.run)}>Create soundtrack</button>
+            <button className="again" onClick={() => { generation.current++; set({ phase: "home" }); }}>Cancel</button>
+          </main>
         ) : (
           <main className="studio">
             {state.phase === "ready" ? (
