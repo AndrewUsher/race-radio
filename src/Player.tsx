@@ -95,6 +95,7 @@ export function Player({
       player.context!.onstatechange = () => {
         if (player.context?.state !== "running") {
           player.pause();
+          fail("Playback paused by the browser. Press Play to resume from this position.");
           sync();
         }
       };
@@ -203,7 +204,7 @@ export function Player({
           }}
         />
       </div>
-      <div role="alert">{error}</div>
+      <div role={error ? "status" : "alert"}>{error}</div>
     </section>
   );
 }
