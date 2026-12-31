@@ -46,7 +46,9 @@ export function parse(xml: string) {
   }
   const segments: Point[][] = [];
   let skipped = 0,
-    count = 0;
+    count = 0,
+    invalidTimes = 0,
+    invalidCoordinates = 0;
   for (const trk of children(root, "trk"))
     for (const seg of children(trk, "trkseg")) {
       let line: Point[] = [];
@@ -66,6 +68,9 @@ export function parse(xml: string) {
           Math.abs(lon) <= 180 &&
           Number.isFinite(time)
         )) {
+          if (!Number.isFinite(time)) invalidTimes++;
+          if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180))
+            invalidCoordinates++;
           skipped++;
           line = [];
           continue;
@@ -80,7 +85,12 @@ export function parse(xml: string) {
         });
       }
     }
-  if (!segments.some((s) => s.length > 1)) throw Error(invalid);
+  if (!segments.some((s) => s.length > 1)) {
+    if (count === 0) throw Error("No track points found. Export a recorded GPX track.");
+    if (invalidTimes) throw Error("Track points need valid timestamps with a time zone. Export a timed activity.");
+    if (invalidCoordinates) throw Error("Track points contain invalid latitude or longitude values. Re-export the GPX file.");
+    throw Error("The GPX track needs at least two usable points. Choose a longer recorded activity.");
+  }
   // GPX files may contain multiple tracks. Process their segments in recording
   // order so a differently ordered track element does not look like time reversal.
   segments.sort((a, b) => a[0].time - b[0].time);
