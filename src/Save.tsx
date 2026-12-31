@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Download } from "lucide-react";
 import { wav } from "./audio/wav";
+import type { Activity } from "./activity/run";
 export function useDownload() {
   const urls = useRef(new Set<string>());
   useEffect(() => {
@@ -22,7 +23,7 @@ export function useDownload() {
     }, 30000);
   };
 }
-export function Save({ buffer }: { buffer: AudioBuffer }) {
+export function Save({ buffer, run }: { buffer: AudioBuffer; run: Activity }) {
   const download = useDownload();
   const [busy, set] = useState(false),
     [error, fail] = useState(false);
@@ -48,6 +49,14 @@ export function Save({ buffer }: { buffer: AudioBuffer }) {
       </button>
       {error && <div role="alert">Free some memory and try again.</div>}
       <small>If the file opens, use Share and then Save to Files.</small>
+      <button className="secondary" onClick={() => download(new Blob([JSON.stringify({
+        generatedSeconds: Math.round(buffer.duration),
+        distanceMeters: Math.round(run.d),
+        elapsedSeconds: Math.round(run.elapsed),
+        movingPaceSecondsPerKm: Math.round(run.pace),
+        ascentMeters: run.gain === undefined ? null : Math.round(run.gain),
+        descentMeters: run.loss === undefined ? null : Math.round(run.loss),
+      }, null, 2)], { type: "application/json" }), "json")}>Download run summary</button>
     </div>
   );
 }

@@ -143,7 +143,7 @@ function Result(track: Track) {
             Faster stretches add beats. Climbs lift the melody, descents soften
             it and pauses leave space.
           </small>
-          <Save buffer={buffer} />
+          <Save buffer={buffer} run={run} />
         </div>
       </div>
       <Poster track={track} />
