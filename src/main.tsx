@@ -1,3 +1,4 @@
+import { Poster } from "./Poster";
 import { Save } from "./Save";
 import { useMarkers } from "./useMarkers";
 import { Artwork, stats } from "./Artwork";
@@ -89,32 +90,36 @@ function Result(track: Track) {
   const { run, buffer } = track;
   const { marker, height, cue, update } = useMarkers(track);
   return (
-    <div className="results">
-      <Artwork marker={marker} height={height} run={run} />
-      <div>
-        <h1>Your soundtrack</h1>
-        <dl>
-          {stats(run).map(([key, value]) => (
-            <div key={key}>
-              <dt>{key}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        {!!(run.breaks || run.skipped) && (
+    <>
+      <div className="results">
+        <Artwork marker={marker} height={height} run={run} />
+        <div>
+          <h1>Your soundtrack</h1>
+          <dl>
+            {stats(run).map(([key, value]) => (
+              <div key={key}>
+                <dt>{key}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {!!(run.breaks || run.skipped) && (
+            <small>
+              {run.breaks} recording gaps · {run.skipped} skipped points
+            </small>
+          )}
+
+          <Player buffer={buffer} onTime={update} />
+          <strong ref={cue} />
           <small>
-            {run.breaks} recording gaps · {run.skipped} skipped points
+            Faster stretches add beats. Climbs lift the melody, descents soften
+            it and pauses leave space.
           </small>
-        )}
-        <Save buffer={buffer} />
-        <Player buffer={buffer} onTime={update} />
-        <strong ref={cue} />
-        <small>
-          Faster stretches add beats. Climbs lift the melody, descents soften it
-          and pauses leave space.
-        </small>
+          <Save buffer={buffer} />
+        </div>
       </div>
-    </div>
+      <Poster track={track} />
+    </>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
