@@ -2,16 +2,12 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 test("both arrangements have headroom and an audible finish", async ({
   page,
-  browserName,
 }) => {
-  test.skip(
-    browserName !== "chromium",
-    "Cross-engine downloads covered in run.spec",
-  );
   await page.goto("/");
   const levels = [];
   for (const name of ["Park loop", "Ridge run"]) {
     await page.getByText(name).click();
+    await page.getByRole("button", { name: "Create soundtrack" }).click();
     const pending = page.waitForEvent("download");
     await page.getByText("Download WAV").click();
     const audio = readFileSync(await (await pending).path());
