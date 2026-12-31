@@ -1,9 +1,87 @@
 import { createRoot } from "react-dom/client";
+import { useRef, useState, useEffect } from "react";
 import { Header, Home, Help } from "./Home";
-createRoot(document.getElementById("root")!).render(
-  <>
-    <Header />
-    <Home load={() => {}} />
-    <Help />
-  </>,
-);
+import { read } from "./activity/parse";
+import { analyze, type Activity } from "./activity/run";
+import { timeline } from "./activity/timeline";
+import { compose, type Score } from "./audio/score";
+import { render } from "./audio/render";
+export type Track = { run: Activity; score: Score; buffer: AudioBuffer };
+type State =
+  | { phase: "home"; error?: string }
+  | { phase: "Reading" | "Composing" | "Rendering" }
+  | { phase: "ready"; track: Track };
+function App() {
+  const [state, set] = useState<State>({ phase: "home" });
+  const generation = useRef(0);
+  const pending = useRef(Promise.resolve());
+  const content = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (generation.current) content.current?.focus();
+  }, [state.phase]);
+  function load(file: File) {
+    const id = ++generation.current;
+    const current = () => id === generation.current;
+    set({ phase: "Reading" });
+    pending.current = pending.current.then(async () => {
+      if (!current()) return;
+      try {
+        if (!window.AudioContext || !window.AudioBuffer)
+          throw Error("Use a current browser with Web Audio support.");
+        const data = await read(file);
+        if (!current()) return;
+        set({ phase: "Composing" });
+        await new Promise((r) => setTimeout(r, 20));
+        if (!current()) return;
+        const run = analyze(data),
+          score = compose(timeline(run));
+        set({ phase: "Rendering" });
+        const buffer = await render(score, current);
+        if (current()) set({ phase: "ready", track: { run, score, buffer } });
+      } catch (e) {
+        if (current())
+          set({
+            phase: "home",
+            error:
+              e instanceof Error &&
+              !(e instanceof DOMException) &&
+              !(e instanceof RangeError)
+                ? e.message
+                : "Unable to create audio. Try a shorter run or restart the browser.",
+          });
+      }
+    });
+  }
+  return (
+    <>
+      <Header />
+      <div ref={content} tabIndex={-1}>
+        {state.phase === "home" ? (
+          <Home load={load} error={state.error} />
+        ) : (
+          <main className="studio">
+            {state.phase === "ready" ? (
+              <Result {...state.track} />
+            ) : (
+              <h2 role="status">{state.phase} your run…</h2>
+            )}
+            <button
+              className="again"
+              onClick={() => {
+                generation.current++;
+                set({ phase: "home" });
+              }}
+            >
+              {state.phase === "ready" ? "Try another run" : "Cancel"}
+            </button>
+          </main>
+        )}
+      </div>
+      <Help />
+    </>
+  );
+}
+function Result({ run }: Track) {
+  return <h2>{(run.d / 1000).toFixed(2)} km</h2>;
+}
+createRoot(document.getElementById("root")!).render(<App />);

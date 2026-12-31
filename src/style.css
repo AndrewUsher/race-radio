@@ -238,3 +238,14 @@ summary {
     width: 100%;
   }
 }
+.studio {
+  padding: 32px 0;
+  border-bottom: 1px solid var(--line);
+}
+.again {
+  padding: 16px 0;
+  text-decoration: underline;
+}
+div[tabindex="-1"] {
+  outline: none;
+}
