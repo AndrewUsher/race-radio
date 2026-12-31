@@ -239,6 +239,16 @@ summary {
     width: 100%;
   }
 }
+@media (max-width: 480px) {
+  body { width: 94%; }
+  .transport { flex-wrap: wrap; }
+  .transport input[type="range"] { flex-basis: 100%; order: 3; }
+  .transport .volume-control { margin-left: 0; }
+  .poster { overflow-wrap: anywhere; }
+  .poster label { flex-wrap: wrap; }
+  select { max-width: 100%; min-height: 44px; }
+  .art { padding: 8px; }
+}
 .studio {
   padding: 32px 0;
   border-bottom: 1px solid var(--line);
