@@ -3,6 +3,7 @@ import { useDownload } from "./Save";
 import { useRef, useState, useLayoutEffect, useMemo } from "react";
 import type { Track } from "./main";
 import { project, stats } from "./Artwork";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 const palettes = {
   sunset: { ink: "#191915", paper: "#f6f4eb", accent: "#ff6138" },
   ocean: { ink: "#102b3a", paper: "#ecf6f5", accent: "#42c2c5" },
@@ -149,14 +150,28 @@ export function Poster({ track }: { track: Track }) {
           Showing the full route exposes both endpoints and may reveal your
           home.
         </p>
-        <label>Poster size <select aria-label="Poster size" value={size} onChange={(e) => setSize(e.target.value)}>
-          <option value="portrait">Portrait · 1080 × 1350</option>
-          <option value="square">Square · 1080 × 1080</option>
-          <option value="landscape">Landscape · 1350 × 1080</option>
-        </select></label>
-        <label>Poster colors <select aria-label="Poster colors" value={palette} onChange={(e) => setPalette(e.target.value as keyof typeof palettes)}>
-          <option value="sunset">Sunset</option><option value="ocean">Ocean</option><option value="forest">Forest</option>
-        </select></label>
+        <div className="poster-choice">
+          <span id="poster-size-label">Poster size</span>
+          <Select value={size} onValueChange={setSize}>
+            <SelectTrigger aria-labelledby="poster-size-label" className="rr-select"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="portrait">Portrait · 1080 × 1350</SelectItem>
+              <SelectItem value="square">Square · 1080 × 1080</SelectItem>
+              <SelectItem value="landscape">Landscape · 1350 × 1080</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="poster-choice">
+          <span id="poster-colors-label">Poster colors</span>
+          <Select value={palette} onValueChange={(value) => setPalette(value as keyof typeof palettes)}>
+            <SelectTrigger aria-labelledby="poster-colors-label" className="rr-select"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="sunset">Sunset</SelectItem>
+              <SelectItem value="ocean">Ocean</SelectItem>
+              <SelectItem value="forest">Forest</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
         {error && (
           <div role="alert">
             {ready

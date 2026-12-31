@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Upload, LockKeyhole, ChevronRight, AudioLines } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import "./style.css";
 export function example(hill: boolean) {
   const points = Array.from({ length: 501 }, (_, i) => {
@@ -184,14 +185,17 @@ export function Home({
             </button>
             <span>or drop a file here</span>
           </div>
-          <label className="energy-choice">
-            Musical energy
-            <select value={energy} onChange={(e) => setEnergy(e.target.value as typeof energy)}>
-              <option value="balanced">Balanced</option>
-              <option value="gentle">Gentle</option>
-              <option value="driving">Driving</option>
-            </select>
-          </label>
+          <div className="energy-choice">
+            <span id="energy-label">Musical energy</span>
+            <Select value={energy} onValueChange={(value) => setEnergy(value as typeof energy)}>
+              <SelectTrigger aria-labelledby="energy-label" className="rr-select"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="balanced">Balanced</SelectItem>
+                <SelectItem value="gentle">Gentle</SelectItem>
+                <SelectItem value="driving">Driving</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           <div id="warning" role="alert">
             {warning || error}
           </div>

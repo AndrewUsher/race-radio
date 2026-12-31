@@ -1,5 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { Play, Pause, RotateCcw, Volume2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 export function clock(seconds: number) {
   const s = Math.floor(seconds);
   return (
@@ -149,9 +151,9 @@ export function Player({
       <small>Focus playback, then use Space to play or pause and arrow keys to seek 5 seconds.</small>
       <div className="transport">
         <span>{clock(time)}</span>
-        <input
-          aria-label="Seek"
+        <Input
           type="range"
+          aria-label="Seek"
           min="0"
           max={buffer.duration}
           step="any"
@@ -191,8 +193,8 @@ export function Player({
           <RotateCcw />
         </button>
         <label className="volume-control"><Volume2 aria-hidden="true" /> Volume</label>
-        <label>Speed <select aria-label="Playback speed" value={rate} onChange={(e) => {
-          const next = Number(e.target.value);
+        <label className="speed-control">Speed <Select value={String(rate)} onValueChange={(value) => {
+          const next = Number(value);
           if (player.source) {
             player.offset = player.position;
             player.anchor = player.context!.currentTime;
@@ -201,10 +203,12 @@ export function Player({
           player.rate = next;
           setRate(next);
           sync();
-        }}><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option></select></label>
-        <input
-          aria-label="Volume"
+        }}><SelectTrigger aria-label="Playback speed" className="rr-select"><SelectValue /></SelectTrigger><SelectContent>
+          <SelectItem value="0.75">0.75×</SelectItem><SelectItem value="1">1×</SelectItem><SelectItem value="1.25">1.25×</SelectItem>
+        </SelectContent></Select></label>
+        <Input
           type="range"
+          aria-label="Volume"
           min="0"
           max="1"
           step=".01"

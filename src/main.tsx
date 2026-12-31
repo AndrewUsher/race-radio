@@ -11,6 +11,7 @@ import { analyze, type Activity } from "./activity/run";
 import { timeline } from "./activity/timeline";
 import { compose, type Energy, type Score } from "./audio/score";
 import { render } from "./audio/render";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 export type Track = { run: Activity; score: Score; buffer: AudioBuffer };
 type State =
   | { phase: "home"; error?: string }
@@ -86,11 +87,17 @@ function App() {
             <h1>Review your run</h1>
             <dl>{stats(state.run).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
             <p>{state.run.steps.length} usable points · {state.run.gain === undefined ? "Elevation unavailable" : "Elevation available"}</p>
-            <label className="duration-choice">Track length
-              <select value={duration} onChange={(e) => setDuration(Number(e.target.value))}>
-                <option value="45">45 seconds</option><option value="60">1 minute</option><option value="75">1 minute 15 seconds</option>
-              </select>
-            </label>
+            <div className="duration-choice">
+              <span id="duration-label">Track length</span>
+              <Select value={String(duration)} onValueChange={(value) => setDuration(Number(value))}>
+                <SelectTrigger aria-labelledby="duration-label" className="rr-select"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="45">45 seconds</SelectItem>
+                  <SelectItem value="60">1 minute</SelectItem>
+                  <SelectItem value="75">1 minute 15 seconds</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <button className="primary" onClick={() => void generate(state.run)}>Create soundtrack</button>
             <button className="again" onClick={() => { generation.current++; set({ phase: "home" }); }}>Cancel</button>
           </main>

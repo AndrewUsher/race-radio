@@ -1,4 +1,6 @@
 import { defineConfig } from "vite";
+import tailwindcss from "@tailwindcss/vite";
+import path from "node:path";
 import deployment from "./vercel.json" with { type: "json" };
 const title = "Race Radio — Every run has a soundtrack";
 const description =
@@ -23,6 +25,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    tailwindcss(),
     {
       name: "radio-head",
       transformIndexHtml() {
@@ -66,4 +69,7 @@ export default defineConfig({
       },
     },
   ],
+  resolve: {
+    alias: { "@": path.resolve(import.meta.dirname, "./src") },
+  },
 });
