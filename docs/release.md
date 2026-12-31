@@ -19,3 +19,7 @@ Run SMOKE_ORIGIN=https://your-approved-host.example pnpm e2e release.spec.ts aga
 | Owner release authorization and verified domain | Pending |
 | Revision, public URL, rollback owner and target | Pending |
 | Production checks and next-day availability | Pending |
+
+## Local rehearsal
+
+Frozen install, lint, type check and production build passed locally. Eleven unit tests passed. The profiled Playwright run passed 22 tests, skipping three hosted checks and two redundant PCM analyses. All three separate release smoke tests passed against a loopback production build with the configured headers and a self-signed test certificate. This checks the client and release script, not public TLS, Vercel configuration or production availability. Hosted CI remains unrun.

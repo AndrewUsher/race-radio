@@ -9,7 +9,10 @@ type Note = {
 };
 export type Score = ReturnType<typeof compose>;
 export function compose(beats: Beat[]) {
-  let seed = 1;
+  // Version the arrangement and distinguish equally paced runs of different lengths.
+  const version = 2;
+  let seed =
+    Math.imul(version ^ beats[0].meters, 16777619) ^ beats[0].movingSeconds;
   for (const b of beats)
     for (const v of [b.progress, b.grade, b.effort, +b.rest])
       seed = Math.imul(seed ^ Math.round(v * 1000), 16777619);

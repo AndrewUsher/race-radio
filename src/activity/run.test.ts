@@ -1,5 +1,8 @@
 import { test, expect } from "vitest";
 import { analyze } from "./run";
+import { timeline } from "./timeline";
+import { project } from "../Artwork";
+import { compose } from "../audio/score";
 const line = Array.from({ length: 31 }, (_, i) => ({
   lat: 0,
   lon: i / 3000,
@@ -21,7 +24,6 @@ test("equatorial pace and breaks", () => {
     analyze({ segments: [[...line, line[0]]], skipped: 0 }),
   ).toThrow();
 });
-import { timeline } from "./timeline";
 test("bounded monotone beats", () => {
   for (const n of [2, 31, 4200]) {
     const beats = timeline(
@@ -48,7 +50,6 @@ test("bounded monotone beats", () => {
     ).toBe(true);
   }
 });
-import { project } from "../Artwork";
 test("exclude pauses and jumps from distance and moving time", () => {
   const run = analyze({
     segments: [
@@ -82,4 +83,29 @@ test("unwrap the date line", () => {
   });
   expect(run.d).toBeCloseTo(22, 0);
   expect(project(run).path).not.toMatch(/NaN|Infinity/);
+});
+test("score ignores absolute time and separates steady efforts of different lengths", () => {
+  const score = (length: number, offset: number) =>
+    compose(
+      timeline(
+        analyze({
+          segments: [
+            line.slice(0, length).map((p) => ({ ...p, time: p.time + offset })),
+          ],
+          skipped: 0,
+        }),
+      ),
+    );
+  expect(score(15, 0)).toEqual(score(15, 2000000));
+  expect(score(15, 0).notes).not.toEqual(score(30, 0).notes);
+});
+test("an initial pause owns the first beat", () => {
+  const beats = timeline(
+    analyze({
+      segments: [[line[0], { ...line[0], time: 10000 }, ...line.slice(2)]],
+      skipped: 0,
+    }),
+  );
+  expect(beats[0].rest).toBe(true);
+  expect(beats[0].progress).toBe(0);
 });

@@ -33,6 +33,8 @@ export function parse(xml: string) {
   const ns = root.namespaceURI;
   if (
     root.localName !== "gpx" ||
+    (root.hasAttribute("version") &&
+      !["1.0", "1.1"].includes(root.getAttribute("version")!)) ||
     doc.querySelector("parsererror") ||
     (ns && !/^http:\/\/www.topografix.com\/GPX\/1\/[01]$/.test(ns))
   )

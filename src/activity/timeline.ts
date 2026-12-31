@@ -4,8 +4,8 @@ export type Beat = ReturnType<typeof timeline>[number];
 export function timeline({ steps, d, moving }: Activity) {
   let rest = 0;
   const weights = steps.map((p, i) => {
-    if (!p.rest) return p.dt;
-    if (i && steps[i - 1].rest && !p.gap) return 0;
+    if (!i || !p.rest) return p.dt;
+    if (i > 1 && steps[i - 1].rest && !p.gap) return 0;
     let duration = p.dt;
     for (let j = i + 1; j < steps.length && steps[j].rest && !steps[j].gap; j++)
       duration += steps[j].dt;
@@ -59,6 +59,8 @@ export function timeline({ steps, d, moving }: Activity) {
         if (!steps[k].rest) local.push(steps[k].speed);
     return {
       index: i === 127 ? steps.length - 1 : j - 1 + ratio,
+      meters: Math.round(d),
+      movingSeconds: Math.round(moving),
       progress: i === 127 ? 1 : distance / d,
       rest: p.rest,
       accent,

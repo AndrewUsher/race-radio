@@ -56,16 +56,17 @@ export function analyze({ segments, skipped }: ReturnType<typeof parse>) {
     gain = 0,
     base: number | undefined,
     heights = 0;
+  let slowEnd = 0;
   const elevations = steps.map((p) => p.ele);
   for (let i = 0; i < steps.length; i++) {
     const p = steps[i];
-    if (!p.gap && p.speed < 0.5 && !p.rest) {
+    if (i >= slowEnd && !p.gap && p.speed < 0.5 && !p.rest) {
       let end = i,
         total = 0;
       while (end < steps.length && !steps[end].gap && steps[end].speed < 0.5)
         total += steps[end++].dt;
+      slowEnd = end;
       if (total >= 10) for (let j = i; j < end; j++) steps[j].rest = true;
-      else for (let j = i; j < end; j++) steps[j].speed = 0;
     }
     if (!p.rest) {
       moving += p.dt;

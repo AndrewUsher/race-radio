@@ -22,7 +22,10 @@ function App() {
   const pending = useRef(Promise.resolve());
   const content = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (generation.current) content.current?.focus();
+    if (generation.current) {
+      content.current?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
   }, [state.phase]);
   function load(file: File) {
     const id = ++generation.current;

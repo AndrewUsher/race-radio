@@ -4,6 +4,8 @@ test("repeatable phrases and resolution", () => {
   for (const effort of [0, 0.5, 1]) {
     const beats = Array.from({ length: 128 }, (_, index) => ({
       index,
+      meters: 5000,
+      movingSeconds: 1600,
       progress: index / 127,
       grade: 0.03,
       rest: index === 6,

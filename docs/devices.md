@@ -10,3 +10,15 @@ For each of physical iOS Safari and Android Chrome, record phone, OS, browser, c
 | --- | --- | --- | --- |
 | iOS Safari | Pending | Pending | Pending |
 | Android Chrome | Pending | Pending | Pending |
+
+## Integrated build rerun
+
+Same Mac and touch viewport, local production bundle, two Playwright workers. Times in milliseconds. The cold measurement ends at first clock movement. Stress measures import to visible distance. Each stress cycle includes both downloads and reset.
+
+| Desktop engine | Five cold launches | Three 50k imports | Frames/s |
+| --- | --- | --- | --- |
+| Chromium | 1317, 995, 991, 1047, 995 | 1352, 1339, 1289 | 61, 60, 61 |
+| WebKit | 1066, 986, 1017, 997, 1012 | 844, 1225, 1145 | 61, 61, 60 |
+| Firefox | 1801, 1187, 2985, 1646, 1110 | 1422, 1392, 1259 | 122, 122, 120 |
+
+One earlier Firefox download reported NS_ERROR_FAILURE. It did not recur in three consecutive isolated journey reruns or the integrated reruns. Cause unconfirmed. Include repeat downloads in release verification.

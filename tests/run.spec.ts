@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
 test("landing", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/Race Radio/);
 });
-import { readFileSync } from "node:fs";
 test("drop, recover, listen, save and replace", async ({ page }) => {
   await page.goto("/");
   await page.locator("input[type=file]").setInputFiles({
