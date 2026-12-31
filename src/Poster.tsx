@@ -148,7 +148,7 @@ export function Poster({ track }: { track: Track }) {
         <button className="secondary" disabled={!ready} onClick={save}>
           Download PNG
         </button>
-        {ready && <small>Preview · 1080 × 1350</small>}
+        <small>1080 × 1350 px</small>
       </div>
     </section>
   );
