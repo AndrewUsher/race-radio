@@ -1,0 +1,10 @@
+{
+  "name": "Race Radio",
+  "short_name": "Race Radio",
+  "description": "Turn a run into a soundtrack, privately in your browser.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f4eb",
+  "theme_color": "#f6f4eb",
+  "icons": [{ "src": "/radio.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -18,6 +18,9 @@ type State =
   | { phase: "Reading" | "Composing" | "Rendering" }
   | { phase: "ready"; track: Track };
 function App() {
+  useEffect(() => {
+    if ("serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js");
+  }, []);
   const [state, set] = useState<State>({ phase: "home" });
   const [energy, setEnergy] = useState<Energy>("balanced");
   const [duration, setDuration] = useState(60);
