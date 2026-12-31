@@ -16,6 +16,7 @@ class Transport {
   offset = 0;
   anchor = 0;
   volume = 0.8;
+  rate = 1;
   version = 0;
   buffer: AudioBuffer;
   constructor(buffer: AudioBuffer) {
@@ -24,7 +25,7 @@ class Transport {
   get position() {
     return Math.min(
       this.buffer.duration,
-      this.offset + (this.source ? this.context!.currentTime - this.anchor : 0),
+      this.offset + (this.source ? (this.context!.currentTime - this.anchor) * this.rate : 0),
     );
   }
   pause() {
@@ -44,6 +45,7 @@ class Transport {
     const ctx = this.context!;
     const source = ctx.createBufferSource();
     source.buffer = this.buffer;
+    source.playbackRate.value = this.rate;
     source.connect(this.gain!);
     this.anchor = ctx.currentTime;
     source.start(0, this.offset);
@@ -79,7 +81,8 @@ export function Player({
   const player = useMemo(() => new Transport(buffer), [buffer]);
   const [time, set] = useState(0),
     [playing, toggle] = useState(false),
-    [error, fail] = useState("");
+    [error, fail] = useState(""),
+    [rate, setRate] = useState(1);
   function sync() {
     set(player.position);
     onTime?.(player.position);
@@ -172,6 +175,17 @@ export function Player({
           <RotateCcw />
         </button>
         <Volume2 />
+        <label>Speed <select aria-label="Playback speed" value={rate} onChange={(e) => {
+          const next = Number(e.target.value);
+          if (player.source) {
+            player.offset = player.position;
+            player.anchor = player.context!.currentTime;
+            player.source.playbackRate.value = next;
+          }
+          player.rate = next;
+          setRate(next);
+          sync();
+        }}><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option></select></label>
         <input
           aria-label="Volume"
           type="range"
