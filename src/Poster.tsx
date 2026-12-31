@@ -68,6 +68,7 @@ export function Poster({ track }: { track: Track }) {
   const model = useMemo(() => posterModel(track, show), [track, show]);
   const download = useDownload();
   function save() {
+    fail(false);
     const id = revision.current;
     enable(false);
     const complete = (blob: Blob | null) => {
@@ -101,7 +102,9 @@ export function Poster({ track }: { track: Track }) {
           enable(true);
         }
       })
-      .catch(() => fail(true));
+      .catch(() => {
+        if (id === revision.current) fail(true);
+      });
     return () => {
       revision.current++;
     };
@@ -136,7 +139,11 @@ export function Poster({ track }: { track: Track }) {
           home.
         </p>
         {error && (
-          <div role="alert">Poster unavailable. Try changing the preview.</div>
+          <div role="alert">
+            {ready
+              ? "Couldn’t save the PNG. Try Download PNG again."
+              : "Couldn’t draw the poster. Toggle Include my route to retry."}
+          </div>
         )}
         <button className="secondary" disabled={!ready} onClick={save}>
           Download PNG
