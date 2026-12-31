@@ -1,3 +1,4 @@
+import { Download } from "lucide-react";
 import { useDownload } from "./Save";
 import { useRef, useState, useLayoutEffect, useMemo } from "react";
 import type { Track } from "./main";
@@ -146,6 +147,7 @@ export function Poster({ track }: { track: Track }) {
           </div>
         )}
         <button className="secondary" disabled={!ready} onClick={save}>
+          <Download size={18} />
           Download PNG
         </button>
         <small>1080 × 1350 px</small>
