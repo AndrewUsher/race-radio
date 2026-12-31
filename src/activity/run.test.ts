@@ -21,3 +21,30 @@ test("equatorial pace and breaks", () => {
     analyze({ segments: [[...line, line[0]]], skipped: 0 }),
   ).toThrow();
 });
+import { timeline } from "./timeline";
+test("bounded monotone beats", () => {
+  for (const n of [2, 31, 4200]) {
+    const beats = timeline(
+      analyze({
+        segments: [
+          Array.from({ length: n }, (_, i) => ({
+            lat: 0,
+            lon: i / 3000,
+            time: i * 10000,
+            ele: i,
+          })),
+        ],
+        skipped: 0,
+      }),
+    );
+    expect(beats).toHaveLength(128);
+    expect(beats[0].progress).toBe(0);
+    expect(beats[127].progress).toBe(1);
+    expect(
+      beats.every(
+        (b, i) =>
+          b.effort === 0.5 && b.progress >= (beats[i - 1]?.progress ?? 0),
+      ),
+    ).toBe(true);
+  }
+});
