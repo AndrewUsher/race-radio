@@ -353,6 +353,7 @@ dd {
   min-height: 44px;
 }
 .poster input {
+  margin: 0;
   width: 22px;
   height: 22px;
 }
