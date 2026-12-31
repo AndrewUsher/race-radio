@@ -23,6 +23,7 @@ test("release smoke against selected HTTPS origin", async ({ page }) => {
     origin + "/social.png",
   );
   await page.getByText("Park loop").click();
+  await page.getByRole("button", { name: "Create soundtrack" }).click();
   await page.getByRole("button", { name: "Play", exact: true }).click();
   await expect
     .poll(async () => Number(await page.getByLabel("Seek").inputValue()))

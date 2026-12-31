@@ -26,6 +26,7 @@ test("drop, recover, listen, save and replace", async ({ page }) => {
     },
     readFileSync("fixtures/hill.gpx", "utf8"),
   );
+  await page.getByRole("button", { name: "Create soundtrack" }).click();
   const play = page.getByRole("button", { name: "Play", exact: true });
   await play.click();
   const slider = page.getByRole("slider", { name: "Seek" });
@@ -61,6 +62,7 @@ test("drop, recover, listen, save and replace", async ({ page }) => {
   expect((await save("PNG")).equals(image)).toBeFalsy();
   await page.getByText("Try another run").click();
   await page.getByText("Ridge run").click();
+  await page.getByRole("button", { name: "Create soundtrack" }).click();
   await expect(page.getByRole("checkbox")).not.toBeChecked();
   await expect(play).toBeVisible();
 });

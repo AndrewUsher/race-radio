@@ -17,13 +17,14 @@ test("keyboard, reduced motion and narrow layout", async ({ page }) => {
   }
   await audit();
   await page.getByRole("button", { name: /Park loop/ }).press("Enter");
+  await page.getByRole("button", { name: "Create soundtrack" }).press("Enter");
   await expect(
     page.getByRole("heading", { name: "Your soundtrack" }),
   ).toBeVisible();
   await audit();
   await expect(page.locator(".art circle").first()).toHaveAttribute(
     "visibility",
-    "hidden",
+    "visible",
   );
   await page.getByRole("slider", { name: "Seek" }).press("ArrowRight");
   await page.getByRole("checkbox").press("Space");

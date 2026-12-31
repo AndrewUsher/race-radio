@@ -35,7 +35,7 @@ export async function wavCancellable(
 ) {
   const { numberOfChannels: n, sampleRate: rate, length } = buffer;
   const bytes = n * length * 2;
-  const data = new DataView(new ArrayBuffer(44 + bytes));
+  const header = new DataView(new ArrayBuffer(44));
   const tag = (i: number, text: string) => {
     for (const c of text) header.setUint8(i++, c.charCodeAt(0));
   };

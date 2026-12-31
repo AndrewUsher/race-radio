@@ -12,6 +12,7 @@ test("cold start and repeated 50k track replacement", async ({ browser }) => {
     const start = Date.now();
     await page.goto("/");
     await page.getByText("Park loop").tap();
+    await page.getByRole("button", { name: "Create soundtrack" }).tap();
     await page.getByRole("button", { name: "Play", exact: true }).tap();
     await page.waitForFunction(
       () =>
@@ -47,6 +48,7 @@ test("cold start and repeated 50k track replacement", async ({ browser }) => {
       .setInputFiles({ name: "stress.gpx", mimeType: "text/xml", buffer });
     await expect(page.getByText("166.79 km")).toBeVisible({ timeout: 30000 });
     stress.push(Date.now() - start);
+    await page.getByRole("button", { name: "Create soundtrack" }).tap();
     await page.getByRole("button", { name: "Play", exact: true }).tap();
     const fps = await page.evaluate(async () => {
       const start = performance.now();
