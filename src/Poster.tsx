@@ -125,7 +125,6 @@ export function Poster({ track }: { track: Track }) {
       />
       <div>
         <h2>Your race poster</h2>
-        <p>Share your stats with a print of your soundtrack.</p>
         <label>
           <input
             type="checkbox"
