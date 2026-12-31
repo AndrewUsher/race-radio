@@ -1,16 +1,16 @@
-# Manual release
+# Vercel deployments
 
 Build a frozen install, then run lint, test, build and e2e as in README. Preview dist with pnpm preview. It mirrors vercel.json headers and blocks indexing. Check the root and refresh, /social.png (1200×630), /radio.svg and /notices.txt. Inspect response headers for CSP, no referrer and no cookies.
 
-Do not connect Git auto-deploy. Verify Vercel Hobby eligibility for personal noncommercial use, current quotas and ownership before release. Vercel treats the first deployment as production even without --prod. Use local preview for first qualification. Do not upload a new project before release authorization. See https://vercel.com/docs/deployments/environments#first-deployment.
+Vercel builds pushes to `main` from `AndrewUsher/race-radio` and publishes successful production builds at https://race-radio.vercel.app. Use a branch for preview deployments. Check CI before merging because the Git integration runs independently of GitHub Actions.
 
-For a production candidate set PUBLIC_ORIGIN to the approved HTTPS origin without trailing slash and PUBLIC_RELEASE=1 during build. Vercel production also requires PUBLIC_ORIGIN. Verify production head and absolute URLs locally. Retain immutable revision, dist and previous deployment ID. After sign-off use the CLI to publish the approved production build only. Verify metadata, headers, example playback, exports, consent reset and recovery in incognito on desktop and phones. Monitor again next day.
+Keep `PUBLIC_ORIGIN=https://race-radio.vercel.app` in the Vercel production environment. For a local production check, run `PUBLIC_ORIGIN=https://race-radio.vercel.app PUBLIC_RELEASE=1 pnpm build`. Verify metadata and absolute URLs. Record the previous production deployment ID for rollback.
 
 If audio fails or data leaks halt traffic. Restore the previous verified deployment via Vercel instant rollback, or disable access to the first deployment through deployment protection or removal. Verify the restored revision or inaccessible URL in incognito. Never expose a broken build for diagnosis.
 
 ## Production verification
 
-Run SMOKE_ORIGIN=https://your-approved-host.example pnpm e2e release.spec.ts against the published root, substituting the exact HTTPS origin. Repeat after rollback. Separately test physical devices and inspect downloaded artifacts. Report aggregate feedback without GPS data. GitHub issues identify accounts, so use opt-in anonymous live feedback if attribution is unwanted.
+Run `SMOKE_ORIGIN=https://race-radio.vercel.app pnpm e2e release.spec.ts` against the published root. Repeat after rollback. Separately test physical devices and inspect downloaded artifacts. Report aggregate feedback without GPS data. GitHub issues identify accounts, so use opt-in anonymous live feedback if attribution is unwanted.
 
 | Evidence | Status |
 | --- | --- |
