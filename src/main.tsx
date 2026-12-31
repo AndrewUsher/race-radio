@@ -123,7 +123,7 @@ function Result(track: Track) {
         <Artwork marker={marker} height={height} run={run} />
         <div>
           <h1>Your soundtrack</h1>
-          <dl>
+          <dl aria-label="Text summary of your run">
             {stats(run).map(([key, value]) => (
               <div key={key}>
                 <dt>{key}</dt>
