@@ -81,5 +81,8 @@ export function parse(xml: string) {
       }
     }
   if (!segments.some((s) => s.length > 1)) throw Error(invalid);
+  // GPX files may contain multiple tracks. Process their segments in recording
+  // order so a differently ordered track element does not look like time reversal.
+  segments.sort((a, b) => a[0].time - b[0].time);
   return { segments, skipped };
 }
