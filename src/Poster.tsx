@@ -18,6 +18,7 @@ function draw(
 ) {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw Error();
+  ctx.scale(canvas.width / 1080, canvas.height / 1350);
   ctx.fillStyle = "#191915";
   ctx.fillRect(0, 0, 1080, 1350);
   ctx.fillStyle = "#ff6138";
@@ -65,6 +66,8 @@ export function Poster({ track }: { track: Track }) {
   const [show, set] = useState(false);
   const [ready, enable] = useState(false);
   const [error, fail] = useState(false);
+  const [size, setSize] = useState("portrait");
+  const dimensions = size === "square" ? [1080, 1080] : size === "landscape" ? [1350, 1080] : [1080, 1350];
   const canvas = useRef<HTMLCanvasElement>(null);
   const model = useMemo(() => posterModel(track, show), [track, show]);
   const download = useDownload();
@@ -95,7 +98,8 @@ export function Poster({ track }: { track: Track }) {
     enable(false);
     fail(false);
     const el = canvas.current!;
-    el.width = 1080;
+    el.width = dimensions[0];
+    el.height = dimensions[1];
     document.fonts.ready
       .then(() => {
         if (id === revision.current) {
@@ -109,7 +113,7 @@ export function Poster({ track }: { track: Track }) {
     return () => {
       revision.current++;
     };
-  }, [model]);
+  }, [model, size]);
   return (
     <section className="poster">
       <canvas
@@ -138,6 +142,11 @@ export function Poster({ track }: { track: Track }) {
           Showing the full route exposes both endpoints and may reveal your
           home.
         </p>
+        <label>Poster size <select aria-label="Poster size" value={size} onChange={(e) => setSize(e.target.value)}>
+          <option value="portrait">Portrait · 1080 × 1350</option>
+          <option value="square">Square · 1080 × 1080</option>
+          <option value="landscape">Landscape · 1350 × 1080</option>
+        </select></label>
         {error && (
           <div role="alert">
             {ready
@@ -149,7 +158,7 @@ export function Poster({ track }: { track: Track }) {
           <Download size={18} />
           Download PNG
         </button>
-        <small>1080 × 1350 px</small>
+        <small>{dimensions[0]} × {dimensions[1]} px</small>
       </div>
     </section>
   );
