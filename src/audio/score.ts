@@ -8,7 +8,8 @@ type Note = {
   level: number;
 };
 export type Score = ReturnType<typeof compose>;
-export function compose(beats: Beat[]) {
+export type Energy = "balanced" | "gentle" | "driving";
+export function compose(beats: Beat[], energy: Energy = "balanced") {
   // Version the arrangement and distinguish equally paced runs of different lengths.
   const version = 2;
   let seed =
@@ -40,7 +41,7 @@ export function compose(beats: Beat[]) {
           (16 * beats.slice(i, i + 4).reduce((s, b) => s + b.effort, 0)) / 4) /
           2,
       );
-    const step = 60 / bpm;
+    const step = 60 / (energy === "gentle" ? bpm * 0.9 : energy === "driving" ? bpm * 1.08 : bpm);
     const chord = chords[final ? 0 : bar % 4];
     const climb = beat.grade > 0.018,
       down = beat.grade < -0.018;
@@ -67,7 +68,7 @@ export function compose(beats: Beat[]) {
         midi,
         start: time + step * delay,
         length: Math.min(span, 128 - i - delay) * step,
-        level,
+        level: level * (energy === "gentle" ? 0.78 : energy === "driving" ? 1.12 : 1),
       });
     }
     if (!pulse) {

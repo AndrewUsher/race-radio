@@ -9,7 +9,7 @@ import { Header, Home, Help } from "./Home";
 import { read } from "./activity/parse";
 import { analyze, type Activity } from "./activity/run";
 import { timeline } from "./activity/timeline";
-import { compose, type Score } from "./audio/score";
+import { compose, type Energy, type Score } from "./audio/score";
 import { render } from "./audio/render";
 export type Track = { run: Activity; score: Score; buffer: AudioBuffer };
 type State =
@@ -18,6 +18,7 @@ type State =
   | { phase: "ready"; track: Track };
 function App() {
   const [state, set] = useState<State>({ phase: "home" });
+  const [energy, setEnergy] = useState<Energy>("balanced");
   const generation = useRef(0);
   const pending = useRef(Promise.resolve());
   const content = useRef<HTMLDivElement>(null);
@@ -27,7 +28,7 @@ function App() {
       window.scrollTo(0, 0);
     }
   }, [state.phase]);
-  function load(file: File) {
+  function load(file: File, profile: Energy) {
     const id = ++generation.current;
     const current = () => id === generation.current;
     set({ phase: "Reading" });
@@ -42,7 +43,7 @@ function App() {
         await new Promise((r) => setTimeout(r, 20));
         if (!current()) return;
         const run = analyze(data),
-          score = compose(timeline(run));
+          score = compose(timeline(run), profile);
         set({ phase: "Rendering" });
         const buffer = await render(score, current);
         if (current()) set({ phase: "ready", track: { run, score, buffer } });
@@ -65,7 +66,7 @@ function App() {
       <Header />
       <div ref={content} tabIndex={-1}>
         {state.phase === "home" ? (
-          <Home load={load} error={state.error} />
+          <Home load={load} error={state.error} energy={energy} setEnergy={setEnergy} />
         ) : (
           <main className="studio">
             {state.phase === "ready" ? (

@@ -120,9 +120,13 @@ export function Help() {
 export function Home({
   load,
   error,
+  energy,
+  setEnergy,
 }: {
-  load: (f: File) => void;
+  load: (f: File, energy: "balanced" | "gentle" | "driving") => void;
   error?: string;
+  energy: "balanced" | "gentle" | "driving";
+  setEnergy: (energy: "balanced" | "gentle" | "driving") => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [warning, warn] = useState("");
@@ -133,7 +137,7 @@ export function Home({
     if (!files[0].name.toLowerCase().endsWith(".gpx"))
       return warn("This file type isn’t supported. Choose a .gpx file.");
     warn("");
-    load(files[0]);
+    load(files[0], energy);
   }
   return (
     <main
@@ -180,6 +184,14 @@ export function Home({
             </button>
             <span>or drop a file here</span>
           </div>
+          <label className="energy-choice">
+            Musical energy
+            <select value={energy} onChange={(e) => setEnergy(e.target.value as typeof energy)}>
+              <option value="balanced">Balanced</option>
+              <option value="gentle">Gentle</option>
+              <option value="driving">Driving</option>
+            </select>
+          </label>
           <div id="warning" role="alert">
             {warning || error}
           </div>
@@ -192,7 +204,7 @@ export function Home({
       <section className="examples">
         <h2>Try a sample run</h2>
         {["Park loop", "Ridge run"].map((name, i) => (
-          <button key={name} onClick={() => load(example(!!i))}>
+          <button key={name} onClick={() => load(example(!!i), energy)}>
             <span>
               {name}
               <small>{i ? "Hilly" : "Flat"}</small>
