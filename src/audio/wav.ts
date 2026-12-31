@@ -1,7 +1,7 @@
 export function wav(buffer: AudioBuffer) {
   const { numberOfChannels: n, sampleRate: rate, length } = buffer;
   const bytes = n * length * 2;
-  const header = new DataView(new ArrayBuffer(44));
+  const data = new DataView(new ArrayBuffer(44 + bytes));
   function tag(i: number, text: string) {
     for (const c of text) data.setUint8(i++, c.charCodeAt(0));
   }
