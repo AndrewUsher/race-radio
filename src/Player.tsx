@@ -168,7 +168,7 @@ export function Player({
             </>
           )}
         </button>
-        <button aria-label="Restart" onClick={() => void play(true)}>
+        <button aria-label={time >= buffer.duration ? "Replay" : "Restart"} onClick={() => void play(true)}>
           <RotateCcw />
         </button>
         <Volume2 />
