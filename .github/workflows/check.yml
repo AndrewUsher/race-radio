@@ -12,7 +12,7 @@ jobs:
           node-version-file: .nvmrc
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint && pnpm test && pnpm build
+      - run: pnpm lint && pnpm test && pnpm build && pnpm budget
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       # Firefox needs an active output to advance the Web Audio clock on Linux.
       - name: Start virtual audio output for browser tests

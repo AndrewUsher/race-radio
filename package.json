@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "budget": "node scripts/check-budget.mjs",
     "preview": "vite preview",
     "test": "vitest run src",
     "lint": "oxlint src tests",
