@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a Race Radio problem without sharing activity data
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Privacy:** Never attach a GPX file, route screenshot, exported poster, or identifying URL. Run data can reveal where you live. Use only synthetic examples.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Safari 18 on iOS 18
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use the built-in sample runs or describe a synthetic file.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Error text
+      description: Remove personal paths, account names, and URLs before sharing.
