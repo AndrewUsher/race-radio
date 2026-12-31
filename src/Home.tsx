@@ -1,0 +1,206 @@
+import { useRef, useState } from "react";
+import {
+  Upload,
+  LockKeyhole,
+  ArrowUpRight,
+  Play,
+  AudioLines,
+} from "lucide-react";
+import "./style.css";
+export function example(hill: boolean) {
+  const points = Array.from({ length: 501 }, (_, i) => {
+    const a = (i * Math.PI) / 250,
+      r = hill ? 0.013 : 0.007;
+    const x =
+      r * (Math.cos(a) + 0.24 * Math.sin(3 * a) + 0.07 * Math.cos(8 * a));
+    const y =
+      r * (Math.sin(a) + 0.16 * Math.cos(4 * a) + 0.06 * Math.sin(11 * a));
+    return `<trkpt lat="${y}" lon="${x}"><ele>${hill ? 120 - 65 * Math.cos(a * 2) : 10}</ele><time>${new Date(1700000000000 + (hill ? 6000 : 3200) * i).toISOString()}</time></trkpt>`;
+  });
+  return new File(
+    ["<gpx><trk><trkseg>", ...points, "</trkseg></trk></gpx>"],
+    hill ? "ridge.gpx" : "park.gpx",
+  );
+}
+export function RecordArt() {
+  return (
+    <svg className="record" viewBox="0 0 500 500" aria-hidden="true">
+      <defs>
+        <clipPath id="disc">
+          <circle cx="250" cy="250" r="246" />
+        </clipPath>
+        <linearGradient id="shine" x2=".8" y2="1">
+          <stop stopColor="#080909" />
+          <stop offset=".46" stopColor="#41413b" />
+          <stop offset=".6" stopColor="#161615" />
+          <stop offset="1" stopColor="#080908" />
+        </linearGradient>
+      </defs>
+      <g clipPath="url(#disc)">
+        <circle cx="250" cy="250" r="246" fill="url(#shine)" />
+        {Array.from({ length: 55 }, (_, i) => (
+          <circle
+            key={i}
+            cx="250"
+            cy="250"
+            r={83 + i * 2.92}
+            stroke="#bcbcb4"
+            strokeOpacity={i % 13 === 0 ? 0.42 : 0.17}
+            fill="none"
+          />
+        ))}
+        <circle cx="250" cy="250" r="87" fill="#ff592e" />
+        <circle cx="250" cy="250" r="8" fill="#f7f5ea" />
+        {Array.from({ length: 49 }, (_, i) => {
+          const path = Array.from({ length: 201 }, (_, j) => {
+            const x = j * 2.5;
+            const peak = (c: number, w: number) =>
+              Math.exp(-(((x - c) / w) ** 2));
+            const z =
+              peak(130 + i * 2, 44) * 75 +
+              peak(340 - i * 0.8, 33 + i * 0.35) * 116 +
+              peak(405, 25) * 45 +
+              peak(62, 40) * 30;
+            const y =
+              349 +
+              i * 3.6 -
+              z *
+                (1 - i / 65) *
+                (1 +
+                  0.08 * Math.sin(j * 0.49 + i * 0.08) +
+                  0.03 * Math.sin(j * 1.61)) +
+              13 * Math.sin(j * 0.04 + i * 0.13);
+            return x + "," + y.toFixed(1);
+          });
+          return (
+            <polygon
+              key={i}
+              points={"0,600 " + path.join(" ") + " 500,600"}
+              fill="#151513"
+              stroke={i === 13 ? "#ff592e" : "#f5efda"}
+              strokeWidth={i === 13 ? 3 : 1.25}
+            />
+          );
+        })}
+      </g>
+    </svg>
+  );
+}
+export function Header() {
+  return (
+    <header>
+      <a className="brand" href="./">
+        <AudioLines size={36} strokeWidth={3} /> Race Radio
+      </a>
+      <a href="#help">
+        How it works <ArrowUpRight size={17} />
+      </a>
+    </header>
+  );
+}
+export function Help() {
+  return (
+    <details id="help">
+      <summary>How do I get a GPX file?</summary>
+      <p>
+        Open a completed run on your activity provider’s website. Look in the
+        activity menu for Export GPX, unzip the download if needed, then choose
+        the .gpx file here. Use a recorded track with timestamps, not a planned
+        course.
+      </p>
+      <p>
+        Race Radio uses pace for rhythm and terrain for melody. Your browser
+        makes the music locally. Nothing from your run is uploaded.
+      </p>
+    </details>
+  );
+}
+export function Home({
+  load,
+  error,
+}: {
+  load: (f: File) => void;
+  error?: string;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const [warning, warn] = useState("");
+  const [drag, setDrag] = useState(false);
+  function pick(files: FileList | null) {
+    if (!files?.length) return;
+    if (files.length !== 1 || !files[0].name.toLowerCase().endsWith(".gpx"))
+      return warn("Choose one .gpx file at a time.");
+    warn("");
+    load(files[0]);
+  }
+  return (
+    <main
+      className={drag ? "drag" : ""}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setDrag(true);
+      }}
+      onDragLeave={() => setDrag(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDrag(false);
+        pick(e.dataTransfer.files);
+      }}
+    >
+      <section className="hero">
+        <div>
+          <h1>
+            Every run has
+            <br />a soundtrack.
+          </h1>
+          <p>
+            Turn your GPS route, pace and elevation into a one-minute track you
+            can play, download and share.
+          </p>
+          <input
+            hidden
+            ref={input}
+            type="file"
+            accept=".gpx"
+            onChange={(e) => {
+              pick(e.target.files);
+              e.target.value = "";
+            }}
+          />
+          <div className="actions">
+            <button
+              className="primary"
+              aria-describedby="warning"
+              onClick={() => input.current?.click()}
+            >
+              <Upload size={20} />
+              Choose GPX
+            </button>
+            <span>or drop a file here</span>
+          </div>
+          <div id="warning" role="alert">
+            {warning || error}
+          </div>
+          <small>
+            <LockKeyhole size={15} /> Your run stays on this device.
+          </small>
+        </div>
+        <RecordArt />
+      </section>
+      <section className="examples">
+        <h2>Try a sample run</h2>
+        {["Park loop", "Ridge run"].map((name, i) => (
+          <button key={name} onClick={() => load(example(!!i))}>
+            <span className="mini">
+              <Play size={17} fill="currentColor" />
+            </span>
+            <span>
+              {name}
+              <small>{i ? "Hilly · 50 min" : "Flat · 26 min"}</small>
+            </span>
+            <AudioLines />
+          </button>
+        ))}
+      </section>
+    </main>
+  );
+}
