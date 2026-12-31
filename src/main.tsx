@@ -1,3 +1,4 @@
+import { Artwork, stats } from "./Artwork";
 import { Player } from "./Player";
 import { createRoot } from "react-dom/client";
 import { useRef, useState, useEffect } from "react";
@@ -84,10 +85,26 @@ function App() {
 }
 function Result({ run, buffer }: Track) {
   return (
-    <>
-      <h2>{(run.d / 1000).toFixed(2)} km</h2>
-      <Player buffer={buffer} />
-    </>
+    <div className="results">
+      <Artwork run={run} />
+      <div>
+        <h1>Your soundtrack</h1>
+        <dl>
+          {stats(run).map(([key, value]) => (
+            <div key={key}>
+              <dt>{key}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {!!(run.breaks || run.skipped) && (
+          <small>
+            {run.breaks} recording gaps · {run.skipped} skipped points
+          </small>
+        )}
+        <Player buffer={buffer} />
+      </div>
+    </div>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);

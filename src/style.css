@@ -265,3 +265,62 @@ div[tabindex="-1"] {
   min-height: 44px;
   width: auto;
 }
+.results {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 6%;
+  align-items: center;
+}
+.results h1 {
+  font-size: clamp(38px, 5vw, 72px);
+}
+.art {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+.art svg {
+  display: block;
+  width: 100%;
+}
+dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+dt {
+  font-size: 14px;
+}
+dd {
+  margin: 0;
+  font-weight: 750;
+  font-size: 24px;
+}
+@media (max-width: 800px) {
+  .results {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .results > div {
+    width: 100%;
+  }
+  .art svg:first-child {
+    max-height: 28vh;
+  }
+  .art svg + svg {
+    max-height: 7vh;
+  }
+  .results h1 {
+    margin-bottom: 10px;
+  }
+  dl {
+    gap: 6px;
+    margin: 8px 0;
+  }
+  dd {
+    font-size: 19px;
+  }
+}
