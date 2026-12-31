@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Download } from "lucide-react";
-import { wav } from "./audio/wav";
+import { wavCancellable } from "./audio/wav";
 import type { Activity } from "./activity/run";
 export function useDownload() {
   const urls = useRef(new Set<string>());
@@ -26,27 +26,33 @@ export function useDownload() {
 export function Save({ buffer, run }: { buffer: AudioBuffer; run: Activity }) {
   const download = useDownload();
   const [busy, set] = useState(false),
-    [error, fail] = useState(false);
+    [error, fail] = useState(false),
+    [progress, setProgress] = useState(0);
+  const cancel = useRef<AbortController | null>(null);
   return (
     <div>
       <button
         className="secondary"
         disabled={busy}
-        onClick={() => {
+        onClick={async () => {
           set(true);
           fail(false);
+          setProgress(0);
+          cancel.current = new AbortController();
           try {
-            download(wav(buffer), "wav");
+            download(await wavCancellable(buffer, cancel.current.signal, setProgress), "wav");
           } catch {
-            fail(true);
+            if (!cancel.current.signal.aborted) fail(true);
           } finally {
+            cancel.current = null;
             setTimeout(() => set(false), 800);
           }
         }}
       >
         <Download size={18} />
-        Download WAV
+        {busy ? `Preparing WAV ${Math.round(progress * 100)}%` : "Download WAV"}
       </button>
+      {busy && <button onClick={() => cancel.current?.abort()}>Cancel export</button>}
       {error && <div role="alert">Free some memory and try again.</div>}
       <small>If the file opens, use Share and then Save to Files.</small>
       <button className="secondary" onClick={() => download(new Blob([JSON.stringify({
