@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Upload, LockKeyhole, Play, AudioLines } from "lucide-react";
+import { Upload, LockKeyhole, ChevronRight, AudioLines } from "lucide-react";
 import "./style.css";
 export function example(hill: boolean) {
   const points = Array.from({ length: 501 }, (_, i) => {
@@ -193,14 +193,14 @@ export function Home({
         <h2>Try a sample run</h2>
         {["Park loop", "Ridge run"].map((name, i) => (
           <button key={name} onClick={() => load(example(!!i))}>
-            <span className="mini">
-              <Play size={17} fill="currentColor" />
-            </span>
             <span>
               {name}
-              <small>{i ? "Hilly · 50 min" : "Flat · 26 min"}</small>
+              <small>{i ? "Hilly" : "Flat"}</small>
             </span>
-            <AudioLines />
+            <time dateTime={i ? "PT50M" : "PT26M40S"}>
+              {i ? "50:00" : "26:40"}
+            </time>
+            <ChevronRight size={20} aria-hidden="true" />
           </button>
         ))}
       </section>

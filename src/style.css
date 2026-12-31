@@ -142,21 +142,16 @@ h2 {
   padding: 6px 4%;
   font-size: 18px;
 }
-.examples button > svg {
+.examples time {
   margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
 }
-.mini {
-  display: grid;
-  place-items: center;
-  background: var(--ink);
-  color: var(--paper);
-  border-radius: 50%;
-  width: 46px;
-  height: 46px;
-}
-.examples button:hover .mini {
-  background: var(--accent);
-  color: var(--ink);
+@media (hover: hover) {
+  .examples button:hover {
+    background: #eae8de;
+    text-decoration: none;
+  }
 }
 details {
   padding: 24px 0;
