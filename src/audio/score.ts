@@ -82,6 +82,8 @@ export function compose(beats: Beat[], energy: Energy = "balanced") {
       if (!pulse || pulse === 2 || beat.effort > 0.75)
         add("kick", 36, 0.68, 0.28);
       if (!beat.accent && bar > 1) add("hat", 0, 0.23, 0.055, 0.5);
+      if (beat.cadence !== undefined && beat.cadence >= 165 && pulse % 2 === 1)
+        add("hat", 0, 0.18, 0.045, 0.25);
       if (beat.effort > 0.65 && bar > 3) add("hat", 0, 0.15, 0.03, 0.75);
       if (pulse === 2) add("bass", chord[0] - 5, 1.35, 0.12);
       if (

@@ -66,6 +66,7 @@ export function timeline({ steps, d, moving }: Activity) {
       accent,
       grade: Math.max(-0.12, Math.min(0.12, grade)),
       effort: hi - lo < 0.15 ? 0.5 : clamp((median(local) - lo) / (hi - lo)),
+      cadence: p.cadence,
     };
   });
 }

@@ -1,4 +1,4 @@
-export type Point = { lat: number; lon: number; time: number; ele?: number };
+export type Point = { lat: number; lon: number; time: number; ele?: number; cadence?: number };
 const invalid = "Choose a GPX track with timestamps from your running app.";
 export async function read(file: File) {
   if (file.size > 5 * 1024 ** 2) throw Error("Choose a GPX file under 5 MiB.");
@@ -57,6 +57,10 @@ export function parse(xml: string) {
           lon = number(el.getAttribute("lon"));
         const time = date(children(el, "time")[0]?.textContent?.trim() ?? "");
         const ele = number(children(el, "ele")[0]?.textContent);
+        const cadenceNode = Array.from(el.getElementsByTagName("*")).find(
+          (node) => node.localName === "cad",
+        );
+        const cadenceValue = number(cadenceNode?.textContent);
         if (!(
           Math.abs(lat) <= 90 &&
           Math.abs(lon) <= 180 &&
@@ -72,6 +76,7 @@ export function parse(xml: string) {
           lon,
           time,
           ele: Number.isFinite(ele) && Math.abs(ele) < 10000 ? ele : undefined,
+          cadence: Number.isFinite(cadenceValue) && cadenceValue >= 30 && cadenceValue <= 250 ? cadenceValue : undefined,
         });
       }
     }
