@@ -1,3 +1,4 @@
+import { Save } from "./Save";
 import { useMarkers } from "./useMarkers";
 import { Artwork, stats } from "./Artwork";
 import { Player } from "./Player";
@@ -105,6 +106,7 @@ function Result(track: Track) {
             {run.breaks} recording gaps · {run.skipped} skipped points
           </small>
         )}
+        <Save buffer={buffer} />
         <Player buffer={buffer} onTime={update} />
         <strong ref={cue} />
         <small>

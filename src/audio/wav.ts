@@ -1,0 +1,30 @@
+export function wav(buffer: AudioBuffer) {
+  const { numberOfChannels: n, sampleRate: rate, length } = buffer;
+  const bytes = n * length * 2;
+  const data = new DataView(new ArrayBuffer(44 + bytes));
+  function tag(i: number, text: string) {
+    for (const c of text) data.setUint8(i++, c.charCodeAt(0));
+  }
+  tag(0, "RIFF");
+  data.setUint32(4, 36 + bytes, true);
+  tag(8, "WAVEfmt ");
+  data.setUint32(16, 16, true);
+  data.setUint16(20, 1, true);
+  data.setUint16(22, n, true);
+  data.setUint32(24, rate, true);
+  data.setUint32(28, rate * n * 2, true);
+  data.setUint16(32, n * 2, true);
+  data.setUint16(34, 16, true);
+  tag(36, "data");
+  data.setUint32(40, bytes, true);
+  for (let c = 0; c < n; c++) {
+    const samples = buffer.getChannelData(c);
+    for (let i = 0; i < length; i++)
+      data.setInt16(
+        44 + 2 * (i * n + c),
+        Math.max(-32768, Math.min(32767, Math.round(samples[i] * 32768))),
+        true,
+      );
+  }
+  return new Blob([data.buffer], { type: "audio/wav" });
+}
