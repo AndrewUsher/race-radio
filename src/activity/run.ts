@@ -54,6 +54,8 @@ export function analyze({ segments, skipped }: ReturnType<typeof parse>) {
   let moving = 0,
     d = 0,
     gain = 0,
+    loss = 0,
+    strongestClimb = 0,
     base: number | undefined,
     heights = 0;
   let slowEnd = 0;
@@ -87,6 +89,10 @@ export function analyze({ segments, skipped }: ReturnType<typeof parse>) {
       if (base === undefined || p.ele < base) base = p.ele;
       if (p.ele - base >= 3) {
         gain += p.ele - base;
+        strongestClimb = Math.max(strongestClimb, p.ele - base);
+        base = p.ele;
+      } else if (base - p.ele >= 3) {
+        loss += base - p.ele;
         base = p.ele;
       }
     }
@@ -100,6 +106,9 @@ export function analyze({ segments, skipped }: ReturnType<typeof parse>) {
     elapsed: (steps.at(-1)!.time - steps[0].time) / 1000,
     pace: (moving * 1000) / d,
     gain: heights >= steps.length * 0.8 ? gain : undefined,
+    loss: heights >= steps.length * 0.8 ? loss : undefined,
+    strongestClimb:
+      heights >= steps.length * 0.8 ? strongestClimb : undefined,
     skipped,
     breaks: segment - 1,
   };
