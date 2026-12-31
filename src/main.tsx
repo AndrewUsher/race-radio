@@ -1,5 +1,5 @@
 import { Poster } from "./Poster";
-import { Save, useDownload } from "./Save";
+import { Save } from "./Save";
 import { useMarkers } from "./useMarkers";
 import { Artwork, stats } from "./Artwork";
 import { Player } from "./Player";
@@ -119,7 +119,6 @@ function App() {
 }
 function Result(track: Track) {
   const { run, buffer } = track;
-  const [finished, setFinished] = useState(false);
   const { marker, height, cue, update } = useMarkers(track);
   return (
     <>
@@ -141,35 +140,17 @@ function Result(track: Track) {
             </small>
           )}
 
-          <Player buffer={buffer} onTime={(time) => { update(time); if (time >= buffer.duration) setFinished(true); }} />
+          <Player buffer={buffer} onTime={update} />
           <strong ref={cue} />
           <small>
             Faster stretches add beats. Climbs lift the melody, descents soften
             it and pauses leave space.
           </small>
           <Save buffer={buffer} run={run} />
-          {finished && <Feedback />}
         </div>
       </div>
       <Poster track={track} />
     </>
   );
-}
-function Feedback() {
-  const [answer, setAnswer] = useState("");
-  const [saved, setSaved] = useState(false);
-  const download = useDownload();
-  return <section aria-labelledby="feedback-title">
-    <h2 id="feedback-title">Was this track worth replaying?</h2>
-    <p>This optional response stays on your device. It does not include your run, browser identity, or location.</p>
-    <label><input type="radio" name="replay-feedback" value="yes" checked={answer === "yes"} onChange={() => setAnswer("yes")} /> Yes</label>
-    <label><input type="radio" name="replay-feedback" value="unsure" checked={answer === "unsure"} onChange={() => setAnswer("unsure")} /> Not sure</label>
-    <label><input type="radio" name="replay-feedback" value="no" checked={answer === "no"} onChange={() => setAnswer("no")} /> No</label>
-    <button className="secondary" disabled={!answer} onClick={() => {
-      download(new Blob([JSON.stringify({ replayValue: answer })], { type: "application/json" }), "feedback.json");
-      setSaved(true);
-    }}>Save anonymous response</button>
-    {saved && <p role="status">Saved locally. Share it only through a channel you trust.</p>}
-  </section>;
 }
 createRoot(document.getElementById("root")!).render(<App />);
