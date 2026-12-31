@@ -29,6 +29,10 @@ export function useMarkers({ run, score }: Track) {
           run.steps[Math.floor(b.index)].segment
       )
         index += ((b.index - index) * (time - a.time)) / (b.time - a.time);
+      if (reduced) {
+        const stride = Math.max(1, Math.floor(points.length / 10));
+        index = Math.min(points.length - 1, Math.floor(index / stride) * stride);
+      }
       const p = points[Math.floor(index)],
         q = points[Math.ceil(index)];
       const ratio = index % 1;
@@ -40,7 +44,7 @@ export function useMarkers({ run, score }: Track) {
         if (!circle) return;
         circle.setAttribute(
           "visibility",
-          reduced || y === null ? "hidden" : "visible",
+          y === null ? "hidden" : "visible",
         );
         circle.setAttribute("cx", String(x));
         circle.setAttribute("cy", String(y ?? 0));
