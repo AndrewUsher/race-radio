@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
-import deployment from "./vercel.json" with {type:"json"};
+import deployment from "./vercel.json" with { type: "json" };
 const title = "Race Radio — Every run has a soundtrack";
 const description =
   "Turn your GPX run into a one-minute soundtrack and route poster, privately in your browser.";
