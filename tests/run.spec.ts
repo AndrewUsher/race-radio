@@ -6,13 +6,11 @@ test("landing", async ({ page }) => {
 import { readFileSync } from "node:fs";
 test("drop, recover, listen, save and replace", async ({ page }) => {
   await page.goto("/");
-  await page
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "bad.gpx",
-      mimeType: "text/xml",
-      buffer: Buffer.from("<gpx>"),
-    });
+  await page.locator("input[type=file]").setInputFiles({
+    name: "bad.gpx",
+    mimeType: "text/xml",
+    buffer: Buffer.from("<gpx>"),
+  });
   await expect(page.getByRole("alert")).toContainText("timestamps");
   await page.locator("main").evaluate(
     (main, xml) => {
