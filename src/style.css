@@ -266,6 +266,14 @@ div[tabindex="-1"] {
   min-height: 44px;
   width: auto;
 }
+.transport .primary {
+  min-width: 8.5em;
+}
+@media (max-width: 620px) {
+  .transport .primary {
+    min-width: 6.5em;
+  }
+}
 .results {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
