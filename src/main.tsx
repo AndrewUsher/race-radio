@@ -1,3 +1,4 @@
+import { useMarkers } from "./useMarkers";
 import { Artwork, stats } from "./Artwork";
 import { Player } from "./Player";
 import { createRoot } from "react-dom/client";
@@ -83,10 +84,12 @@ function App() {
     </>
   );
 }
-function Result({ run, buffer }: Track) {
+function Result(track: Track) {
+  const { run, buffer } = track;
+  const { marker, height, cue, update } = useMarkers(track);
   return (
     <div className="results">
-      <Artwork run={run} />
+      <Artwork marker={marker} height={height} run={run} />
       <div>
         <h1>Your soundtrack</h1>
         <dl>
@@ -102,7 +105,12 @@ function Result({ run, buffer }: Track) {
             {run.breaks} recording gaps · {run.skipped} skipped points
           </small>
         )}
-        <Player buffer={buffer} />
+        <Player buffer={buffer} onTime={update} />
+        <strong ref={cue} />
+        <small>
+          Faster stretches add beats. Climbs lift the melody, descents soften it
+          and pauses leave space.
+        </small>
       </div>
     </div>
   );
