@@ -366,3 +366,20 @@ dd {
     padding: 10px;
   }
 }
+:focus-visible {
+  outline: 3px solid #005cad;
+  outline-offset: 4px;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+header a,
+summary {
+  min-height: 44px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .art circle {
+    display: none;
+  }
+}

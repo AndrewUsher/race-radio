@@ -92,7 +92,13 @@ export function Header() {
       <a className="brand" href="./">
         <AudioLines size={36} strokeWidth={3} /> Race Radio
       </a>
-      <a href="#help">
+      <a
+        href="#help"
+        onClick={() => {
+          const el = document.querySelector("details");
+          if (el) el.open = true;
+        }}
+      >
         How it works <ArrowUpRight size={17} />
       </a>
     </header>
@@ -100,19 +106,21 @@ export function Header() {
 }
 export function Help() {
   return (
-    <details id="help">
-      <summary>How do I get a GPX file?</summary>
-      <p>
-        Open a completed run on your activity provider’s website. Look in the
-        activity menu for Export GPX, unzip the download if needed, then choose
-        the .gpx file here. Use a recorded track with timestamps, not a planned
-        course.
-      </p>
-      <p>
-        Race Radio uses pace for rhythm and terrain for melody. Your browser
-        makes the music locally. Nothing from your run is uploaded.
-      </p>
-    </details>
+    <footer>
+      <details id="help">
+        <summary>How do I get a GPX file?</summary>
+        <p>
+          Open a completed run on your activity provider’s website. Look in the
+          activity menu for Export GPX, unzip the download if needed, then
+          choose the .gpx file here. Use a recorded track with timestamps, not a
+          planned course.
+        </p>
+        <p>
+          Race Radio uses pace for rhythm and terrain for melody. Your browser
+          makes the music locally. Nothing from your run is uploaded.
+        </p>
+      </details>
+    </footer>
   );
 }
 export function Home({
