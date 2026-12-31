@@ -14,6 +14,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint && pnpm test && pnpm build
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      # Firefox needs an active output to advance the Web Audio clock on Linux.
+      - name: Start virtual audio output for browser tests
+        run: |
+          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=race_radio
+          pactl set-default-sink race_radio
+          pactl list short sinks
       - run: pnpm e2e
       - uses: actions/upload-artifact@v4
         if: failure()
