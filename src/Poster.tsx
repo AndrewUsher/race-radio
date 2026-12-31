@@ -1,3 +1,4 @@
+import { useDownload } from "./Save";
 import { useRef, useState, useLayoutEffect, useMemo } from "react";
 import type { Track } from "./main";
 import { project, stats } from "./Artwork";
@@ -65,6 +66,27 @@ export function Poster({ track }: { track: Track }) {
   const [error, fail] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const model = useMemo(() => posterModel(track, show), [track, show]);
+  const download = useDownload();
+  function save() {
+    const id = revision.current;
+    enable(false);
+    const complete = (blob: Blob | null) => {
+      if (id !== revision.current) return;
+      enable(true);
+      try {
+        if (!blob) throw Error();
+        download(blob, "png");
+        fail(false);
+      } catch {
+        fail(true);
+      }
+    };
+    try {
+      canvas.current!.toBlob(complete, "image/png");
+    } catch {
+      complete(null);
+    }
+  }
   const revision = useRef(0);
   useLayoutEffect(() => {
     const id = ++revision.current;
@@ -116,6 +138,9 @@ export function Poster({ track }: { track: Track }) {
         {error && (
           <div role="alert">Poster unavailable. Try changing the preview.</div>
         )}
+        <button className="secondary" disabled={!ready} onClick={save}>
+          Download PNG
+        </button>
         {ready && <small>Preview · 1080 × 1350</small>}
       </div>
     </section>
