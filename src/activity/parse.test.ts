@@ -27,3 +27,10 @@ test("timed tracks", () => {
 });
 test("bounds before read", async () =>
   expect(read({ size: 5242881 } as File)).rejects.toThrow(/MiB/));
+test("keeps explicit UTC offsets across daylight-saving transitions", () => {
+  const xml = hill
+    .replace("2025-01-01T00:00:00Z", "2025-01-01T00:00:00-05:00")
+    .replace("2025-01-01T00:00:10Z", "2025-01-01T00:00:10-04:00");
+  const parsed = parse(xml);
+  expect(parsed.segments[0][0].time).toBe(Date.parse("2025-01-01T00:00:00-05:00"));
+});
