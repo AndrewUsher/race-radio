@@ -1,3 +1,4 @@
+import { Player } from "./Player";
 import { createRoot } from "react-dom/client";
 import { useRef, useState, useEffect } from "react";
 import { Header, Home, Help } from "./Home";
@@ -81,7 +82,12 @@ function App() {
     </>
   );
 }
-function Result({ run }: Track) {
-  return <h2>{(run.d / 1000).toFixed(2)} km</h2>;
+function Result({ run, buffer }: Track) {
+  return (
+    <>
+      <h2>{(run.d / 1000).toFixed(2)} km</h2>
+      <Player buffer={buffer} />
+    </>
+  );
 }
 createRoot(document.getElementById("root")!).render(<App />);

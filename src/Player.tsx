@@ -1,0 +1,195 @@
+import { useEffect, useState, useMemo } from "react";
+import { Play, Pause, RotateCcw, Volume2 } from "lucide-react";
+export function clock(seconds: number) {
+  const s = Math.floor(seconds);
+  return (
+    (s >= 3600 ? Math.floor(s / 3600) + ":" : "") +
+    String(Math.floor(s / 60) % 60).padStart(2, "0") +
+    ":" +
+    String(s % 60).padStart(2, "0")
+  );
+}
+class Transport {
+  context?: AudioContext;
+  gain?: GainNode;
+  source?: AudioBufferSourceNode;
+  offset = 0;
+  anchor = 0;
+  volume = 0.8;
+  version = 0;
+  buffer: AudioBuffer;
+  constructor(buffer: AudioBuffer) {
+    this.buffer = buffer;
+  }
+  get position() {
+    return Math.min(
+      this.buffer.duration,
+      this.offset + (this.source ? this.context!.currentTime - this.anchor : 0),
+    );
+  }
+  pause() {
+    this.version++;
+    this.offset = this.position;
+    this.source?.stop();
+    this.source?.disconnect();
+    this.source = undefined;
+  }
+  seek(seconds: number) {
+    const resume = !!this.source;
+    this.pause();
+    this.offset = Math.max(0, Math.min(this.buffer.duration, seconds));
+    if (resume && this.offset < this.buffer.duration) this.start();
+  }
+  start() {
+    const ctx = this.context!;
+    const source = ctx.createBufferSource();
+    source.buffer = this.buffer;
+    source.connect(this.gain!);
+    this.anchor = ctx.currentTime;
+    source.start(0, this.offset);
+    this.source = source;
+    source.onended = () => {
+      if (source === this.source) {
+        this.offset = this.buffer.duration;
+        this.source = undefined;
+      }
+    };
+  }
+  async play(restart = false) {
+    this.pause();
+    const id = this.version;
+    if (restart || this.offset >= this.buffer.duration) this.offset = 0;
+    if (!this.context) {
+      const ctx = (this.context = new AudioContext());
+      this.gain = ctx.createGain();
+      this.gain.gain.value = this.volume;
+      this.gain.connect(ctx.destination);
+    }
+    await this.context.resume();
+    if (id === this.version) this.start();
+  }
+}
+export function Player({
+  buffer,
+  onTime,
+}: {
+  buffer: AudioBuffer;
+  onTime?: (time: number) => void;
+}) {
+  const player = useMemo(() => new Transport(buffer), [buffer]);
+  const [time, set] = useState(0),
+    [playing, toggle] = useState(false),
+    [error, fail] = useState("");
+  function sync() {
+    set(player.position);
+    onTime?.(player.position);
+    toggle(!!player.source);
+  }
+  async function play(restart = false) {
+    try {
+      fail("");
+      await player.play(restart);
+      player.context!.onstatechange = () => {
+        if (player.context?.state !== "running") {
+          player.pause();
+          sync();
+        }
+      };
+      sync();
+    } catch {
+      fail("Playback unavailable. Check audio settings and try again.");
+    }
+  }
+  useEffect(() => {
+    function hide() {
+      if (document.hidden) {
+        player.pause();
+        sync();
+      }
+    }
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      document.removeEventListener("visibilitychange", hide);
+      player.pause();
+      if (player.context) {
+        player.context.onstatechange = null;
+        void player.context.close();
+      }
+    };
+  }, [player]);
+  useEffect(() => {
+    if (!playing) return;
+    let id = 0;
+    function frame() {
+      sync();
+      if (player.source) id = requestAnimationFrame(frame);
+    }
+    frame();
+    return () => cancelAnimationFrame(id);
+  }, [playing, player, onTime]);
+  return (
+    <section aria-label="Playback">
+      <div className="transport">
+        <span>{clock(time)}</span>
+        <input
+          aria-label="Seek"
+          type="range"
+          min="0"
+          max={buffer.duration}
+          step="any"
+          value={time}
+          aria-valuetext={clock(time)}
+          onChange={(e) => {
+            player.seek(+e.target.value);
+            sync();
+          }}
+        />
+        <span>{clock(buffer.duration)}</span>
+      </div>
+      <div className="transport">
+        <button
+          className="primary"
+          onClick={() => {
+            if (playing) {
+              player.pause();
+              sync();
+            } else void play();
+          }}
+        >
+          {playing ? (
+            <>
+              <Pause />
+              Pause
+            </>
+          ) : (
+            <>
+              <Play />
+              Play
+            </>
+          )}
+        </button>
+        <button aria-label="Restart" onClick={() => void play(true)}>
+          <RotateCcw />
+        </button>
+        <Volume2 />
+        <input
+          aria-label="Volume"
+          type="range"
+          min="0"
+          max="1"
+          step=".01"
+          defaultValue=".8"
+          onChange={(e) => {
+            player.volume = +e.target.value;
+            player.gain?.gain.setTargetAtTime(
+              player.volume,
+              player.context!.currentTime,
+              0.02,
+            );
+          }}
+        />
+      </div>
+      <div role="alert">{error}</div>
+    </section>
+  );
+}

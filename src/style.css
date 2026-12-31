@@ -249,3 +249,19 @@ summary {
 div[tabindex="-1"] {
   outline: none;
 }
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+  margin: 12px 0;
+}
+.transport input {
+  min-width: 0;
+  flex: 1;
+  height: 44px;
+}
+.transport button {
+  min-height: 44px;
+  width: auto;
+}
