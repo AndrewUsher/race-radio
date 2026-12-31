@@ -129,8 +129,9 @@ export function Home({
   const [drag, setDrag] = useState(false);
   function pick(files: FileList | null) {
     if (!files?.length) return;
-    if (files.length !== 1 || !files[0].name.toLowerCase().endsWith(".gpx"))
-      return warn("Choose one .gpx file at a time.");
+    if (files.length !== 1) return warn("Choose one .gpx file at a time.");
+    if (!files[0].name.toLowerCase().endsWith(".gpx"))
+      return warn("This file type isn’t supported. Choose a .gpx file.");
     warn("");
     load(files[0]);
   }
