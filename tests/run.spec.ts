@@ -36,7 +36,7 @@ test("drop, recover, listen, save and replace", async ({ page }) => {
   await page.getByRole("button", { name: "Pause" }).click();
   await slider.press("End");
   await expect(page.locator("strong")).toHaveText("Finish");
-  await page.getByRole("button", { name: "Restart" }).click();
+  await page.getByRole("button", { name: "Replay" }).click();
   await expect
     .poll(async () => Number(await slider.inputValue()))
     .toBeLessThan(3);

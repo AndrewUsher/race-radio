@@ -19,6 +19,7 @@ test("local GPX never leaves the page", async ({ page }) => {
         .replaceAll('lat="0"', 'lat="0.00000123"'),
     ),
   });
+  await page.getByRole("button", { name: "Create soundtrack" }).click();
   await page.getByRole("button", { name: "Play", exact: true }).click();
   await page.getByText("Try another run").click();
   expect(requests).toEqual([]);
