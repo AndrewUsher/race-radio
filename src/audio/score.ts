@@ -73,7 +73,7 @@ export function compose(beats: Beat[]) {
         for (const n of chord) add("pad", n + 12, 3.97, climb ? 0.06 : 0.038);
     }
     if (final) {
-      if (!pulse) add("lead", 72, 3.9, 0.17);
+      if (!pulse) add("lead", last < 65 ? 60 : 72, 3.9, 0.17);
     } else if (!beat.rest) {
       if (!pulse || pulse === 2 || beat.effort > 0.75)
         add("kick", 36, 0.68, 0.28);
