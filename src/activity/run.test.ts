@@ -149,3 +149,7 @@ test("cadence preservation", () => {
 test("segment start gap marking", () => {
   expect(analyze({ segments: [line.slice(0, 2), line.slice(2, 4)], skipped: 0 }).steps[2].gap).toBe(true);
 });
+
+test("multiple break counting", () => {
+  expect(analyze({ segments: [line.slice(0, 2), line.slice(2, 4), line.slice(4, 6)], skipped: 0 }).breaks).toBe(2);
+});
