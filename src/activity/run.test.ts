@@ -161,3 +161,7 @@ test("monotone distance values", () => {
 test("nonnegative speed values", () => {
   expect(analyze({ segments: [line], skipped: 0 }).steps.every((p) => p.speed >= 0)).toBe(true);
 });
+
+test("positive moving duration", () => {
+  expect(analyze({ segments: [line], skipped: 0 }).moving).toBeGreaterThan(0);
+});
