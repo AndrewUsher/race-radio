@@ -157,3 +157,7 @@ test("multiple break counting", () => {
 test("monotone distance values", () => {
   expect(analyze({ segments: [line], skipped: 0 }).steps.every((p, i, a) => !i || p.d >= a[i - 1].d)).toBe(true);
 });
+
+test("nonnegative speed values", () => {
+  expect(analyze({ segments: [line], skipped: 0 }).steps.every((p) => p.speed >= 0)).toBe(true);
+});
