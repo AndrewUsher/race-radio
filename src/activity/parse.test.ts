@@ -62,3 +62,7 @@ test("impossible date rejection", () => {
 test("latitude bounds", () => {
   expect(() => parse(hill.replaceAll("lat="", "lat="91"))).toThrow(/latitude/);
 });
+
+test("longitude bounds", () => {
+  expect(() => parse(hill.replaceAll("lon="", "lon="181"))).toThrow(/longitude/);
+});
