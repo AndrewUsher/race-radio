@@ -90,3 +90,7 @@ test("skipped malformed points", () => {
 test("optional namespace support", () => {
   expect(parse(hill.replace(" xmlns="http://www.topografix.com/GPX/1/1"", "")).segments[0]).toHaveLength(3);
 });
+
+test("empty track detection", () => {
+  expect(() => parse(hill.replaceAll("<trkpt", "<xpt").replaceAll("</trkpt>", "</xpt>"))).toThrow(/No track points/);
+});
