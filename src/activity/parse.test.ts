@@ -50,3 +50,7 @@ test("foreign namespace rejection", () => {
 test("entity declaration rejection", () => {
   expect(() => parse("<!ENTITY x "x">" + hill)).toThrow();
 });
+
+test("timezone requirement", () => {
+  expect(() => parse(hill.replaceAll("Z</time>", "</time>"))).toThrow(/timestamps/);
+});
