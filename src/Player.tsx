@@ -1,7 +1,13 @@
 import { useEffect, useState, useMemo } from "react";
 import { Play, Pause, RotateCcw, Volume2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 export function clock(seconds: number) {
   const s = Math.floor(seconds);
   return (
@@ -27,7 +33,10 @@ class Transport {
   get position() {
     return Math.min(
       this.buffer.duration,
-      this.offset + (this.source ? (this.context!.currentTime - this.anchor) * this.rate : 0),
+      this.offset +
+        (this.source
+          ? (this.context!.currentTime - this.anchor) * this.rate
+          : 0),
     );
   }
   pause() {
@@ -98,7 +107,9 @@ export function Player({
       player.context!.onstatechange = () => {
         if (player.context?.state !== "running") {
           player.pause();
-          fail("Playback paused by the browser. Press Play to resume from this position.");
+          fail(
+            "Playback paused by the browser. Press Play to resume from this position.",
+          );
           sync();
         }
       };
@@ -136,19 +147,29 @@ export function Player({
     return () => cancelAnimationFrame(id);
   }, [playing, player, onTime]);
   return (
-    <section aria-label="Playback" tabIndex={0} onKeyDown={(e) => {
-      if (e.target !== e.currentTarget) return;
-      if (e.key === " ") {
-        e.preventDefault();
-        if (playing) { player.pause(); announce("Playback paused."); sync(); }
-        else void play();
-      } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-        e.preventDefault();
-        player.seek(player.position + (e.key === "ArrowRight" ? 5 : -5));
-        sync();
-      }
-    }}>
-      <small>Focus playback, then use Space to play or pause and arrow keys to seek 5 seconds.</small>
+    <section
+      aria-label="Playback"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === " ") {
+          e.preventDefault();
+          if (playing) {
+            player.pause();
+            announce("Playback paused.");
+            sync();
+          } else void play();
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          player.seek(player.position + (e.key === "ArrowRight" ? 5 : -5));
+          sync();
+        }
+      }}
+    >
+      <small>
+        Focus playback, then use Space to play or pause and arrow keys to seek 5
+        seconds.
+      </small>
       <div className="transport">
         <span>{clock(time)}</span>
         <Input
@@ -158,7 +179,7 @@ export function Player({
           max={buffer.duration}
           step="any"
           value={time}
-          aria-valuetext={clock(time)}
+          aria-valuetext={`${clock(time)} of ${clock(buffer.duration)}`}
           onChange={(e) => {
             player.seek(+e.target.value);
             sync();
@@ -189,24 +210,43 @@ export function Player({
             </>
           )}
         </button>
-        <button aria-label={time >= buffer.duration ? "Replay" : "Restart"} onClick={() => void play(true)}>
+        <button
+          aria-label={time >= buffer.duration ? "Replay" : "Restart"}
+          onClick={() => void play(true)}
+        >
           <RotateCcw />
         </button>
-        <label className="volume-control"><Volume2 aria-hidden="true" /> Volume</label>
-        <label className="speed-control">Speed <Select value={String(rate)} onValueChange={(value) => {
-          const next = Number(value);
-          if (player.source) {
-            player.offset = player.position;
-            player.anchor = player.context!.currentTime;
-            player.source.playbackRate.value = next;
-          }
-          player.rate = next;
-          setRate(next);
-          sync();
-        }}><SelectTrigger aria-label="Playback speed" className="rr-select"><SelectValue /></SelectTrigger><SelectContent>
-          <SelectItem value="0.75">0.75×</SelectItem><SelectItem value="1">1×</SelectItem><SelectItem value="1.25">1.25×</SelectItem>
-        </SelectContent></Select></label>
+        <label className="volume-control" htmlFor="playback-volume">
+          <Volume2 aria-hidden="true" /> Volume
+        </label>
+        <label className="speed-control">
+          Speed{" "}
+          <Select
+            value={String(rate)}
+            onValueChange={(value) => {
+              const next = Number(value);
+              if (player.source) {
+                player.offset = player.position;
+                player.anchor = player.context!.currentTime;
+                player.source.playbackRate.value = next;
+              }
+              player.rate = next;
+              setRate(next);
+              sync();
+            }}
+          >
+            <SelectTrigger aria-label="Playback speed" className="rr-select">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="0.75">0.75×</SelectItem>
+              <SelectItem value="1">1×</SelectItem>
+              <SelectItem value="1.25">1.25×</SelectItem>
+            </SelectContent>
+          </Select>
+        </label>
         <Input
+          id="playback-volume"
           type="range"
           aria-label="Volume"
           min="0"
@@ -223,7 +263,9 @@ export function Player({
           }}
         />
       </div>
-      <div role="status" aria-live="polite">{error || announcement}</div>
+      <div role="status" aria-live="polite">
+        {error || announcement}
+      </div>
     </section>
   );
 }

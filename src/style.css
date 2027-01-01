@@ -54,6 +54,8 @@
 body {
   width: min(1120px, 89%);
   margin: auto;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
 }
 button,
 input,
@@ -169,7 +171,7 @@ h2 {
   flex: 1;
   gap: 16px;
   text-align: left;
-  border-left: 1px solid var(--line);
+  border: 0;
   padding: 6px 4%;
   font-size: 18px;
 }
@@ -271,18 +273,56 @@ summary {
   }
 }
 @media (max-width: 480px) {
-  body { width: 94%; }
-  .transport { flex-wrap: wrap; }
-  .transport input[type="range"] { flex-basis: 100%; order: 3; }
-  .transport .volume-control { margin-left: 0; }
-  .poster { overflow-wrap: anywhere; }
-  .poster label { flex-wrap: wrap; }
-  select { max-width: 100%; min-height: 44px; }
-  .art { padding: 8px; }
+  body {
+    width: 94%;
+  }
+  .transport {
+    flex-wrap: wrap;
+  }
+  .transport input[type="range"] {
+    flex-basis: 100%;
+    order: 3;
+  }
+  .transport .volume-control {
+    margin-left: 0;
+  }
+  .poster {
+    overflow-wrap: anywhere;
+  }
+  .poster label {
+    flex-wrap: wrap;
+  }
+  select {
+    max-width: 100%;
+    min-height: 44px;
+  }
+  .art {
+    padding: 8px;
+  }
 }
 .studio {
   padding: 32px 0;
   border-bottom: 1px solid var(--line);
+}
+.generation {
+  min-height: 104px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.generation h2 {
+  width: 100%;
+  margin: 0;
+}
+.generation progress {
+  width: min(440px, 72vw);
+  height: 12px;
+  accent-color: var(--accent);
+}
+.inline-error {
+  color: #9a2409;
+  font-weight: 650;
 }
 .again {
   padding: 16px 0;
@@ -470,6 +510,28 @@ button:disabled {
   align-items: center;
   gap: 8px;
 }
+.result-unit-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 10px;
+}
+.result-unit-choice label,
+.volume-control {
+  font-size: 15px;
+  font-weight: 650;
+}
+.export-status {
+  margin: 8px 0;
+  font-size: 14px;
+}
+.export-cancel {
+  min-height: 44px;
+  text-decoration: underline;
+}
+input[type="range"] {
+  accent-color: var(--ring);
+}
 .transport [data-slot="input"][type="range"] {
   min-width: 72px;
   padding: 0;
@@ -505,5 +567,17 @@ summary {
   }
   .art {
     border: 1px solid CanvasText;
+  }
+}
+@media (max-width: 620px) {
+  .duration-choice,
+  .result-unit-choice {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .duration-choice .rr-select,
+  .result-unit-choice .rr-select {
+    width: 100%;
   }
 }

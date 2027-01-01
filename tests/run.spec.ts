@@ -56,7 +56,7 @@ test("drop, recover, listen, save and replace", async ({ page }) => {
   expect(audio.subarray(44).some((x) => x > 0)).toBeTruthy();
   const image = await save("PNG");
   expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([
-    1080, 1350,
+    2700, 4800,
   ]);
   await page.getByRole("checkbox").check();
   expect((await save("PNG")).equals(image)).toBeFalsy();

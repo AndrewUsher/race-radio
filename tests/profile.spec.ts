@@ -46,7 +46,7 @@ test("cold start and repeated 50k track replacement", async ({ browser }) => {
     await page
       .locator("input[type=file]")
       .setInputFiles({ name: "stress.gpx", mimeType: "text/xml", buffer });
-    await expect(page.getByText("166.79 km")).toBeVisible({ timeout: 30000 });
+    await expect(page.getByText("103.64 mi")).toBeVisible({ timeout: 30000 });
     stress.push(Date.now() - start);
     await page.getByRole("button", { name: "Create soundtrack" }).tap();
     await page.getByRole("button", { name: "Play", exact: true }).tap();

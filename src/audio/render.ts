@@ -1,7 +1,11 @@
 import type { Score } from "./score";
 const rate = 44100,
   tau = 2 * Math.PI;
-export async function render(score: Score, current = () => true) {
+export async function render(
+  score: Score,
+  current = () => true,
+  progress: (value: number) => void = () => {},
+) {
   const buffer = new AudioBuffer({
     length: Math.ceil(score.duration * rate),
     sampleRate: rate,
@@ -11,11 +15,18 @@ export async function render(score: Score, current = () => true) {
     right = buffer.getChannelData(1);
   let seed = 7,
     next = performance.now() + 16;
+  let renderedNotes = 0,
+    lastProgress = 0;
   for (const { voice, start, length, midi, level } of score.notes) {
     if (performance.now() > next) {
       await new Promise((resolve) => setTimeout(resolve, 0));
       if (!current()) throw Error("Cancelled");
       next = performance.now() + 16;
+      const nextProgress = renderedNotes / Math.max(1, score.notes.length);
+      if (nextProgress - lastProgress >= 0.05) {
+        lastProgress = nextProgress;
+        progress(nextProgress);
+      }
     }
     const offset = Math.round(start * rate),
       freq = 440 * 2 ** ((midi - 69) / 12);
@@ -58,9 +69,11 @@ export async function render(score: Score, current = () => true) {
       left[offset + j] += v * (1 - pan);
       right[offset + j] += v * (1 + pan);
     }
+    renderedNotes++;
   }
   for (const channel of [left, right])
     for (let i = 0; i < channel.length; i++)
       channel[i] = 0.89 * Math.tanh(channel[i] * 1.65);
+  progress(1);
   return buffer;
 }

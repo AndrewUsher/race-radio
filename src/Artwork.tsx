@@ -49,16 +49,24 @@ export function project({ steps, d }: Activity) {
   });
   return { points, path, profile };
 }
-export function stats(run: Activity) {
+export type Units = "metric" | "imperial";
+export function stats(run: Activity, units: Units = "imperial") {
+  const distance = units === "metric" ? run.d / 1000 : run.d / 1609.344;
+  const pace = units === "metric" ? run.pace : run.pace * 1.609344;
+  const elevation = (meters: number) =>
+    `${Math.round(units === "metric" ? meters : meters * 3.28084)} ${units === "metric" ? "m" : "ft"}`;
   return [
-    ["Distance", (run.d / 1000).toFixed(2) + " km"],
+    ["Distance", distance.toFixed(2) + (units === "metric" ? " km" : " mi")],
     ["Elapsed", clock(run.elapsed)],
-    ["Moving pace", clock(Math.round(run.pace)) + "/km"],
-    ["Ascent", run.gain === undefined ? "—" : Math.round(run.gain) + " m"],
-    ["Descent", run.loss === undefined ? "—" : Math.round(run.loss) + " m"],
+    [
+      "Moving pace",
+      clock(Math.round(pace)) + (units === "metric" ? "/km" : "/mi"),
+    ],
+    ["Ascent", run.gain === undefined ? "—" : elevation(run.gain)],
+    ["Descent", run.loss === undefined ? "—" : elevation(run.loss)],
     [
       "Strongest climb",
-      run.strongestClimb === undefined ? "—" : Math.round(run.strongestClimb) + " m",
+      run.strongestClimb === undefined ? "—" : elevation(run.strongestClimb),
     ],
   ];
 }

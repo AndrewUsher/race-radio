@@ -2,7 +2,7 @@ import { Download } from "lucide-react";
 import { useDownload } from "./Save";
 import { useRef, useState, useLayoutEffect, useMemo } from "react";
 import type { Track } from "./main";
-import { project, stats } from "./Artwork";
+import { project, stats, type Units } from "./Artwork";
 import {
   Select,
   SelectContent,
@@ -19,9 +19,10 @@ export function posterModel(
   { run, score }: Track,
   show: boolean,
   palette: keyof typeof palettes = "sunset",
+  units: Units = "imperial",
 ) {
   return {
-    stats: stats(run),
+    stats: stats(run, units),
     path: show ? project(run).path : null,
     bars: score.frames.map(
       (b) => 0.16 + b.effort * 0.42 + Math.abs(b.grade) * 3,
@@ -48,7 +49,7 @@ function draw(
   ctx.fillStyle = model.colors.accent;
   ctx.font = 'italic 800 76px "Barlow Condensed"';
   ctx.fillText("RACE RADIO", 64, 104);
-  ctx.fillStyle = "#f6f4eb";
+  ctx.fillStyle = model.colors.paper;
   ctx.font = '600 28px "DM Sans Variable"';
   ctx.fillText("Every run has a soundtrack.", width - 460, 96, 396);
   const centerX = layout === "landscape" ? 520 : 540;
@@ -129,7 +130,7 @@ function with300Ppi(blob: Blob): Promise<Blob> {
     );
   });
 }
-export function Poster({ track }: { track: Track }) {
+export function Poster({ track, units }: { track: Track; units: Units }) {
   const [show, set] = useState(false);
   const [ready, enable] = useState(false);
   const [error, fail] = useState(false);
@@ -145,8 +146,8 @@ export function Poster({ track }: { track: Track }) {
         : [2700, 4800];
   const canvas = useRef<HTMLCanvasElement>(null);
   const model = useMemo(
-    () => posterModel(track, show, palette),
-    [track, show, palette],
+    () => posterModel(track, show, palette, units),
+    [track, show, palette, units],
   );
   const download = useDownload();
   function save() {
@@ -159,9 +160,11 @@ export function Poster({ track }: { track: Track }) {
       try {
         if (!blob) throw Error();
         void with300Ppi(blob)
-          .then((png) => download(png, "png"))
+          .then((png) => {
+            download(png, "png");
+            fail(false);
+          })
           .catch(() => fail(true));
-        fail(false);
       } catch {
         fail(true);
       }
@@ -219,8 +222,8 @@ export function Poster({ track }: { track: Track }) {
           Include my route
         </label>
         <p id="privacy">
-          Showing the full route exposes both endpoints and may reveal your
-          home.
+          The route is hidden by default. Showing it includes both endpoints and
+          can reveal your home or regular destinations.
         </p>
         <div className="poster-choice">
           <span id="poster-size-label">Poster size</span>
@@ -235,9 +238,9 @@ export function Poster({ track }: { track: Track }) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="portrait">Portrait · 9:16</SelectItem>
-              <SelectItem value="square">Square · 1:1</SelectItem>
-              <SelectItem value="landscape">Landscape · 16:9</SelectItem>
+              <SelectItem value="portrait">Portrait, 9:16</SelectItem>
+              <SelectItem value="square">Square, 1:1</SelectItem>
+              <SelectItem value="landscape">Landscape, 16:9</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -271,10 +274,10 @@ export function Poster({ track }: { track: Track }) {
         )}
         <button className="secondary" disabled={!ready} onClick={save}>
           <Download size={18} />
-          Download PNG
+          {ready ? "Download PNG" : "Preparing poster…"}
         </button>
         <small>
-          {dimensions[0]} × {dimensions[1]} px
+          {dimensions[0]} by {dimensions[1]} pixels at 300 PPI
         </small>
       </div>
     </section>

@@ -1,6 +1,12 @@
 import { useRef, useState } from "react";
 import { Upload, LockKeyhole, ChevronRight, AudioLines } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import "./style.css";
 export function example(hill: boolean) {
   const points = Array.from({ length: 501 }, (_, i) => {
@@ -112,7 +118,8 @@ export function Help() {
         </p>
         <p>
           Race Radio uses pace for rhythm and terrain for melody. Your browser
-          makes the music locally. Nothing from your run is uploaded.
+          makes the music locally. Nothing from your run is uploaded. Use a
+          recorded GPX under 5 MiB with timestamps and a time zone.
         </p>
       </details>
     </footer>
@@ -137,6 +144,8 @@ export function Home({
     if (files.length !== 1) return warn("Choose one .gpx file at a time.");
     if (!files[0].name.toLowerCase().endsWith(".gpx"))
       return warn("This file type isn’t supported. Choose a .gpx file.");
+    if (files[0].size > 5 * 1024 ** 2)
+      return warn("This GPX is larger than 5 MiB. Choose a smaller file.");
     warn("");
     load(files[0], energy);
   }
@@ -147,7 +156,10 @@ export function Home({
         e.preventDefault();
         setDrag(true);
       }}
-      onDragLeave={() => setDrag(false)}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+          setDrag(false);
+      }}
       onDrop={(e) => {
         e.preventDefault();
         setDrag(false);
@@ -161,8 +173,8 @@ export function Home({
             <br />a soundtrack.
           </h1>
           <p>
-            Turn your GPS route, pace and elevation into a one-minute track you
-            can play, download and share.
+            Turn your route, pace and elevation into a 45-, 60-, or 75-second
+            track you can play, download, and share.
           </p>
           <input
             hidden
@@ -187,8 +199,16 @@ export function Home({
           </div>
           <div className="energy-choice">
             <span id="energy-label">Musical energy</span>
-            <Select value={energy} onValueChange={(value) => setEnergy(value as typeof energy)}>
-              <SelectTrigger aria-labelledby="energy-label" className="rr-select"><SelectValue /></SelectTrigger>
+            <Select
+              value={energy}
+              onValueChange={(value) => setEnergy(value as typeof energy)}
+            >
+              <SelectTrigger
+                aria-labelledby="energy-label"
+                className="rr-select"
+              >
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="balanced">Balanced</SelectItem>
                 <SelectItem value="gentle">Gentle</SelectItem>
@@ -196,11 +216,12 @@ export function Home({
               </SelectContent>
             </Select>
           </div>
-          <div id="warning" role="alert">
+          <div id="warning" role="alert" aria-live="polite">
             {warning || error}
           </div>
           <small>
-            <LockKeyhole size={15} /> Your run stays on this device.
+            <LockKeyhole size={15} /> Your GPX is processed in this browser and
+            isn’t uploaded.
           </small>
         </div>
         <RecordArt />
@@ -213,7 +234,10 @@ export function Home({
               {name}
               <small>{i ? "Hilly" : "Flat"}</small>
             </span>
-            <time dateTime={i ? "PT50M" : "PT26M40S"}>
+            <time
+              aria-label={`Sample elapsed time ${i ? "50 minutes" : "26 minutes 40 seconds"}`}
+              dateTime={i ? "PT50M" : "PT26M40S"}
+            >
               {i ? "50:00" : "26:40"}
             </time>
             <ChevronRight size={20} aria-hidden="true" />

@@ -3,6 +3,7 @@ import { analyze } from "./run";
 import { timeline } from "./timeline";
 import { project } from "../Artwork";
 import { compose } from "../audio/score";
+import { stats } from "../Artwork";
 const line = Array.from({ length: 31 }, (_, i) => ({
   lat: 0,
   lon: i / 3000,
@@ -111,27 +112,51 @@ test("an initial pause owns the first beat", () => {
 });
 
 test("recording gap elapsed time", () => {
-  expect(analyze({ segments: [line.slice(0, 4), line.slice(5)], skipped: 0 }).elapsed).toBe(300);
+  expect(
+    analyze({ segments: [line.slice(0, 4), line.slice(5)], skipped: 0 })
+      .elapsed,
+  ).toBe(300);
 });
 
 test("duplicate timestamp accounting", () => {
-  expect(analyze({ segments: [[line[0], line[0], line[1]]], skipped: 0 }).skipped).toBe(1);
+  expect(
+    analyze({ segments: [[line[0], line[0], line[1]]], skipped: 0 }).skipped,
+  ).toBe(1);
 });
 
 test("long pause segmentation", () => {
-  expect(analyze({ segments: [[line[0], line[1], { ...line[2], time: 50000 }]], skipped: 0 }).breaks).toBe(1);
+  expect(
+    analyze({
+      segments: [[line[0], line[1], { ...line[2], time: 50000 }]],
+      skipped: 0,
+    }).breaks,
+  ).toBe(1);
 });
 
 test("implausible jump segmentation", () => {
-  expect(analyze({ segments: [[line[0], line[1], { ...line[2], lon: 1 }]], skipped: 0 }).breaks).toBe(1);
+  expect(
+    analyze({
+      segments: [[line[0], line[1], { ...line[2], lon: 1 }]],
+      skipped: 0,
+    }).breaks,
+  ).toBe(1);
 });
 
 test("stationary sample distance", () => {
-  expect(analyze({ segments: [[line[0], { ...line[0], time: 10000 }, { ...line[1], time: 20000 }]], skipped: 0 }).d).toBeCloseTo(37, 0);
+  expect(
+    analyze({
+      segments: [
+        [line[0], { ...line[0], time: 10000 }, { ...line[1], time: 20000 }],
+      ],
+      skipped: 0,
+    }).d,
+  ).toBeCloseTo(37, 0);
 });
 
 test("stationary only rejection", () => {
-  expect(() => analyze({ segments: [[line[0], { ...line[0], time: 10000 }]], skipped: 0 })).toThrow(/No moving section/);
+  expect(() =>
+    analyze({ segments: [[line[0], { ...line[0], time: 10000 }]], skipped: 0 }),
+  ).toThrow(/No moving section/);
 });
 
 test("elevation completeness threshold", () => {
@@ -139,29 +164,57 @@ test("elevation completeness threshold", () => {
 });
 
 test("finite valid pace", () => {
-  expect(Number.isFinite(analyze({ segments: [line], skipped: 0 }).pace)).toBe(true);
+  expect(Number.isFinite(analyze({ segments: [line], skipped: 0 }).pace)).toBe(
+    true,
+  );
 });
 
 test("cadence preservation", () => {
-  expect(analyze({ segments: [[{ ...line[0], cadence: 168 }, line[1]]], skipped: 0 }).steps[0].cadence).toBe(168);
+  expect(
+    analyze({ segments: [[{ ...line[0], cadence: 168 }, line[1]]], skipped: 0 })
+      .steps[0].cadence,
+  ).toBe(168);
 });
 
 test("segment start gap marking", () => {
-  expect(analyze({ segments: [line.slice(0, 2), line.slice(2, 4)], skipped: 0 }).steps[2].gap).toBe(true);
+  expect(
+    analyze({ segments: [line.slice(0, 2), line.slice(2, 4)], skipped: 0 })
+      .steps[2].gap,
+  ).toBe(true);
 });
 
 test("multiple break counting", () => {
-  expect(analyze({ segments: [line.slice(0, 2), line.slice(2, 4), line.slice(4, 6)], skipped: 0 }).breaks).toBe(2);
+  expect(
+    analyze({
+      segments: [line.slice(0, 2), line.slice(2, 4), line.slice(4, 6)],
+      skipped: 0,
+    }).breaks,
+  ).toBe(2);
 });
 
 test("monotone distance values", () => {
-  expect(analyze({ segments: [line], skipped: 0 }).steps.every((p, i, a) => !i || p.d >= a[i - 1].d)).toBe(true);
+  expect(
+    analyze({ segments: [line], skipped: 0 }).steps.every(
+      (p, i, a) => !i || p.d >= a[i - 1].d,
+    ),
+  ).toBe(true);
 });
 
 test("nonnegative speed values", () => {
-  expect(analyze({ segments: [line], skipped: 0 }).steps.every((p) => p.speed >= 0)).toBe(true);
+  expect(
+    analyze({ segments: [line], skipped: 0 }).steps.every((p) => p.speed >= 0),
+  ).toBe(true);
 });
 
 test("positive moving duration", () => {
   expect(analyze({ segments: [line], skipped: 0 }).moving).toBeGreaterThan(0);
+});
+test("metric and imperial summaries use matching distance and pace units", () => {
+  const run = analyze({ segments: [line], skipped: 0 });
+  const metric = stats(run, "metric");
+  const imperial = stats(run, "imperial");
+  expect(metric[0][1]).toMatch(/ km$/);
+  expect(imperial[0][1]).toMatch(/ mi$/);
+  expect(metric[2][1]).toMatch(/\/km$/);
+  expect(imperial[2][1]).toMatch(/\/mi$/);
 });
