@@ -117,3 +117,7 @@ test("recording gap elapsed time", () => {
 test("duplicate timestamp accounting", () => {
   expect(analyze({ segments: [[line[0], line[0], line[1]]], skipped: 0 }).skipped).toBe(1);
 });
+
+test("long pause segmentation", () => {
+  expect(analyze({ segments: [[line[0], { ...line[1], time: 40000 }]], skipped: 0 }).breaks).toBe(1);
+});
