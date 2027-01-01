@@ -46,3 +46,7 @@ test("unsupported version rejection", () => {
 test("foreign namespace rejection", () => {
   expect(() => parse(hill.replace("http://www.topografix.com/GPX/1/1", "urn:example:gpx"))).toThrow();
 });
+
+test("entity declaration rejection", () => {
+  expect(() => parse("<!ENTITY x "x">" + hill)).toThrow();
+});
