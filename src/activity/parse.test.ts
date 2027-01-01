@@ -74,3 +74,7 @@ test("malformed elevation handling", () => {
 test("extreme elevation handling", () => {
   expect(parse(hill.replace("<ele>12</ele>", "<ele>10000</ele>")).segments[0][0].ele).toBeUndefined();
 });
+
+test("cadence extension parsing", () => {
+  expect(parse(hill.replace("</trkpt>", "<extensions><cad>172</cad></extensions></trkpt>")).segments[0][0].cadence).toBe(172);
+});
