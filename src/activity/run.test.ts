@@ -141,3 +141,7 @@ test("elevation completeness threshold", () => {
 test("finite valid pace", () => {
   expect(Number.isFinite(analyze({ segments: [line], skipped: 0 }).pace)).toBe(true);
 });
+
+test("cadence preservation", () => {
+  expect(analyze({ segments: [[{ ...line[0], cadence: 168 }, line[1]]], skipped: 0 }).steps[0].cadence).toBe(168);
+});
