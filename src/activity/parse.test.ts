@@ -38,3 +38,7 @@ test("keeps explicit UTC offsets across daylight-saving transitions", () => {
 test("non-GPX root rejection", () => {
   expect(() => parse("<root/>" )).toThrow();
 });
+
+test("unsupported version rejection", () => {
+  expect(() => parse(hill.replace("version="1.1"", "version="2.0""))).toThrow();
+});
