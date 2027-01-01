@@ -109,3 +109,7 @@ test("an initial pause owns the first beat", () => {
   expect(beats[0].rest).toBe(true);
   expect(beats[0].progress).toBe(0);
 });
+
+test("recording gap elapsed time", () => {
+  expect(analyze({ segments: [line.slice(0, 4), line.slice(5)], skipped: 0 }).elapsed).toBe(300);
+});
