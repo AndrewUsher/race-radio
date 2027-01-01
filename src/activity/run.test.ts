@@ -125,3 +125,7 @@ test("long pause segmentation", () => {
 test("implausible jump segmentation", () => {
   expect(analyze({ segments: [[line[0], { ...line[1], lon: 1 }]], skipped: 0 }).breaks).toBe(1);
 });
+
+test("stationary sample distance", () => {
+  expect(analyze({ segments: [[line[0], { ...line[0], time: 10000 }, line[1]]], skipped: 0 }).d).toBeCloseTo(37, 0);
+});
