@@ -153,3 +153,7 @@ test("segment start gap marking", () => {
 test("multiple break counting", () => {
   expect(analyze({ segments: [line.slice(0, 2), line.slice(2, 4), line.slice(4, 6)], skipped: 0 }).breaks).toBe(2);
 });
+
+test("monotone distance values", () => {
+  expect(analyze({ segments: [line], skipped: 0 }).steps.every((p, i, a) => !i || p.d >= a[i - 1].d)).toBe(true);
+});
