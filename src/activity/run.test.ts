@@ -137,3 +137,7 @@ test("stationary only rejection", () => {
 test("elevation completeness threshold", () => {
   expect(analyze({ segments: [line], skipped: 0 }).gain).toBeUndefined();
 });
+
+test("finite valid pace", () => {
+  expect(Number.isFinite(analyze({ segments: [line], skipped: 0 }).pace)).toBe(true);
+});
