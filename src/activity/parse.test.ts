@@ -34,3 +34,7 @@ test("keeps explicit UTC offsets across daylight-saving transitions", () => {
   const parsed = parse(xml);
   expect(parsed.segments[0][0].time).toBe(Date.parse("2025-01-01T00:00:00-05:00"));
 });
+
+test("non-GPX root rejection", () => {
+  expect(() => parse("<root/>" )).toThrow();
+});
