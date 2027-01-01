@@ -129,3 +129,7 @@ test("implausible jump segmentation", () => {
 test("stationary sample distance", () => {
   expect(analyze({ segments: [[line[0], { ...line[0], time: 10000 }, line[1]]], skipped: 0 }).d).toBeCloseTo(37, 0);
 });
+
+test("stationary only rejection", () => {
+  expect(() => analyze({ segments: [[line[0], { ...line[0], time: 10000 }]], skipped: 0 })).toThrow(/No moving section/);
+});
