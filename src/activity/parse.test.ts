@@ -54,3 +54,7 @@ test("entity declaration rejection", () => {
 test("timezone requirement", () => {
   expect(() => parse(hill.replaceAll("Z</time>", "</time>"))).toThrow(/timestamps/);
 });
+
+test("impossible date rejection", () => {
+  expect(() => parse(hill.replaceAll("2025-01-01", "2025-02-30"))).toThrow();
+});
