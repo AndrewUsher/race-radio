@@ -113,3 +113,7 @@ test("an initial pause owns the first beat", () => {
 test("recording gap elapsed time", () => {
   expect(analyze({ segments: [line.slice(0, 4), line.slice(5)], skipped: 0 }).elapsed).toBe(300);
 });
+
+test("duplicate timestamp accounting", () => {
+  expect(analyze({ segments: [[line[0], line[0], line[1]]], skipped: 0 }).skipped).toBe(1);
+});
