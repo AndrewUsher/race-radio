@@ -235,15 +235,9 @@ export function Poster({ track }: { track: Track }) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="portrait">
-                Portrait · 9 × 16 in · 300 PPI
-              </SelectItem>
-              <SelectItem value="square">
-                Square · 12 × 12 in · 300 PPI
-              </SelectItem>
-              <SelectItem value="landscape">
-                Landscape · 16 × 9 in · 300 PPI
-              </SelectItem>
+              <SelectItem value="portrait">Portrait · 9:16</SelectItem>
+              <SelectItem value="square">Square · 1:1</SelectItem>
+              <SelectItem value="landscape">Landscape · 16:9</SelectItem>
             </SelectContent>
           </Select>
         </div>
