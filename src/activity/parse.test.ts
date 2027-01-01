@@ -42,3 +42,7 @@ test("non-GPX root rejection", () => {
 test("unsupported version rejection", () => {
   expect(() => parse(hill.replace("version="1.1"", "version="2.0""))).toThrow();
 });
+
+test("foreign namespace rejection", () => {
+  expect(() => parse(hill.replace("http://www.topografix.com/GPX/1/1", "urn:example:gpx"))).toThrow();
+});
