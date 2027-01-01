@@ -82,3 +82,7 @@ test("cadence extension parsing", () => {
 test("cadence range limits", () => {
   expect(parse(hill.replace("</trkpt>", "<extensions><cad>251</cad></extensions></trkpt>")).segments[0][0].cadence).toBeUndefined();
 });
+
+test("skipped malformed points", () => {
+  expect(parse(hill.replace("lat="", "lat="bad")).skipped).toBe(1);
+});
