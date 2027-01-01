@@ -86,3 +86,7 @@ test("cadence range limits", () => {
 test("skipped malformed points", () => {
   expect(parse(hill.replace("lat="", "lat="bad")).skipped).toBe(1);
 });
+
+test("optional namespace support", () => {
+  expect(parse(hill.replace(" xmlns="http://www.topografix.com/GPX/1/1"", "")).segments[0]).toHaveLength(3);
+});
