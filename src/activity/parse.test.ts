@@ -58,3 +58,7 @@ test("timezone requirement", () => {
 test("impossible date rejection", () => {
   expect(() => parse(hill.replaceAll("2025-01-01", "2025-02-30"))).toThrow();
 });
+
+test("latitude bounds", () => {
+  expect(() => parse(hill.replaceAll("lat="", "lat="91"))).toThrow(/latitude/);
+});
