@@ -133,3 +133,7 @@ test("stationary sample distance", () => {
 test("stationary only rejection", () => {
   expect(() => analyze({ segments: [[line[0], { ...line[0], time: 10000 }]], skipped: 0 })).toThrow(/No moving section/);
 });
+
+test("elevation completeness threshold", () => {
+  expect(analyze({ segments: [line], skipped: 0 }).gain).toBeUndefined();
+});
