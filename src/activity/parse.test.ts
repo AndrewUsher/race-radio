@@ -78,3 +78,7 @@ test("extreme elevation handling", () => {
 test("cadence extension parsing", () => {
   expect(parse(hill.replace("</trkpt>", "<extensions><cad>172</cad></extensions></trkpt>")).segments[0][0].cadence).toBe(172);
 });
+
+test("cadence range limits", () => {
+  expect(parse(hill.replace("</trkpt>", "<extensions><cad>251</cad></extensions></trkpt>")).segments[0][0].cadence).toBeUndefined();
+});
