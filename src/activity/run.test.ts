@@ -119,15 +119,15 @@ test("duplicate timestamp accounting", () => {
 });
 
 test("long pause segmentation", () => {
-  expect(analyze({ segments: [[line[0], { ...line[1], time: 40000 }]], skipped: 0 }).breaks).toBe(1);
+  expect(analyze({ segments: [[line[0], line[1], { ...line[2], time: 50000 }]], skipped: 0 }).breaks).toBe(1);
 });
 
 test("implausible jump segmentation", () => {
-  expect(analyze({ segments: [[line[0], { ...line[1], lon: 1 }]], skipped: 0 }).breaks).toBe(1);
+  expect(analyze({ segments: [[line[0], line[1], { ...line[2], lon: 1 }]], skipped: 0 }).breaks).toBe(1);
 });
 
 test("stationary sample distance", () => {
-  expect(analyze({ segments: [[line[0], { ...line[0], time: 10000 }, line[1]]], skipped: 0 }).d).toBeCloseTo(37, 0);
+  expect(analyze({ segments: [[line[0], { ...line[0], time: 10000 }, { ...line[1], time: 20000 }]], skipped: 0 }).d).toBeCloseTo(37, 0);
 });
 
 test("stationary only rejection", () => {

@@ -40,7 +40,7 @@ test("non-GPX root rejection", () => {
 });
 
 test("unsupported version rejection", () => {
-  expect(() => parse(hill.replace("version="1.1"", "version="2.0""))).toThrow();
+  expect(() => parse(hill.replace(`version="1.1"`, `version="2.0"`))).toThrow();
 });
 
 test("foreign namespace rejection", () => {
@@ -48,7 +48,7 @@ test("foreign namespace rejection", () => {
 });
 
 test("entity declaration rejection", () => {
-  expect(() => parse("<!ENTITY x "x">" + hill)).toThrow();
+  expect(() => parse(`<!ENTITY x "x">` + hill)).toThrow();
 });
 
 test("timezone requirement", () => {
@@ -60,19 +60,19 @@ test("impossible date rejection", () => {
 });
 
 test("latitude bounds", () => {
-  expect(() => parse(hill.replaceAll("lat="", "lat="91"))).toThrow(/latitude/);
+  expect(() => parse(hill.replaceAll(`lat="`, `lat="91`))).toThrow(/latitude/);
 });
 
 test("longitude bounds", () => {
-  expect(() => parse(hill.replaceAll("lon="", "lon="181"))).toThrow(/longitude/);
+  expect(() => parse(hill.replaceAll(`lon="`, `lon="181`))).toThrow(/longitude/);
 });
 
 test("malformed elevation handling", () => {
-  expect(parse(hill.replace("<ele>12</ele>", "<ele>high</ele>")).segments[0][0].ele).toBeUndefined();
+  expect(parse(hill.replace("<ele>0</ele>", "<ele>high</ele>")).segments[0][0].ele).toBeUndefined();
 });
 
 test("extreme elevation handling", () => {
-  expect(parse(hill.replace("<ele>12</ele>", "<ele>10000</ele>")).segments[0][0].ele).toBeUndefined();
+  expect(parse(hill.replace("<ele>0</ele>", "<ele>10000</ele>")).segments[0][0].ele).toBeUndefined();
 });
 
 test("cadence extension parsing", () => {
@@ -84,11 +84,11 @@ test("cadence range limits", () => {
 });
 
 test("skipped malformed points", () => {
-  expect(parse(hill.replace("lat="", "lat="bad")).skipped).toBe(1);
+  expect(parse(hill.replace(`lat="`, `lat="bad`)).skipped).toBe(1);
 });
 
 test("optional namespace support", () => {
-  expect(parse(hill.replace(" xmlns="http://www.topografix.com/GPX/1/1"", "")).segments[0]).toHaveLength(3);
+  expect(parse(hill.replace(` xmlns="http://www.topografix.com/GPX/1/1"`, "")).segments[0]).toHaveLength(3);
 });
 
 test("empty track detection", () => {
