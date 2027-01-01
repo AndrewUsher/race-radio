@@ -121,3 +121,7 @@ test("duplicate timestamp accounting", () => {
 test("long pause segmentation", () => {
   expect(analyze({ segments: [[line[0], { ...line[1], time: 40000 }]], skipped: 0 }).breaks).toBe(1);
 });
+
+test("implausible jump segmentation", () => {
+  expect(analyze({ segments: [[line[0], { ...line[1], lon: 1 }]], skipped: 0 }).breaks).toBe(1);
+});
