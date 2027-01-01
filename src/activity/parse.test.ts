@@ -66,3 +66,7 @@ test("latitude bounds", () => {
 test("longitude bounds", () => {
   expect(() => parse(hill.replaceAll("lon="", "lon="181"))).toThrow(/longitude/);
 });
+
+test("malformed elevation handling", () => {
+  expect(parse(hill.replace("<ele>12</ele>", "<ele>high</ele>")).segments[0][0].ele).toBeUndefined();
+});
