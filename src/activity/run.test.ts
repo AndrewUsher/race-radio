@@ -145,3 +145,7 @@ test("finite valid pace", () => {
 test("cadence preservation", () => {
   expect(analyze({ segments: [[{ ...line[0], cadence: 168 }, line[1]]], skipped: 0 }).steps[0].cadence).toBe(168);
 });
+
+test("segment start gap marking", () => {
+  expect(analyze({ segments: [line.slice(0, 2), line.slice(2, 4)], skipped: 0 }).steps[2].gap).toBe(true);
+});
