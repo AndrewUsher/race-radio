@@ -86,7 +86,7 @@ export function analyze({ segments, skipped }: ReturnType<typeof parse>) {
             v !== undefined && steps[i - radius + j].segment === p.segment,
         );
       if (local.length % 2) p.ele = median(local);
-      if (base === undefined || p.ele < base) base = p.ele;
+      if (base === undefined) base = p.ele;
       if (p.ele - base >= 3) {
         gain += p.ele - base;
         strongestClimb = Math.max(strongestClimb, p.ele - base);
@@ -107,8 +107,7 @@ export function analyze({ segments, skipped }: ReturnType<typeof parse>) {
     pace: (moving * 1000) / d,
     gain: heights >= steps.length * 0.8 ? gain : undefined,
     loss: heights >= steps.length * 0.8 ? loss : undefined,
-    strongestClimb:
-      heights >= steps.length * 0.8 ? strongestClimb : undefined,
+    strongestClimb: heights >= steps.length * 0.8 ? strongestClimb : undefined,
     skipped,
     breaks: segment - 1,
   };

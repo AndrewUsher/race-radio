@@ -8,19 +8,44 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import "./style.css";
-export function example(hill: boolean) {
+export type SampleRun = "park" | "ridge" | "climb" | "descent" | "repeats";
+export function example(sample: SampleRun | boolean) {
+  const kind: SampleRun =
+    typeof sample === "boolean" ? (sample ? "ridge" : "park") : sample;
+  const hill = kind !== "park";
   const points = Array.from({ length: 501 }, (_, i) => {
+    const progress = i / 500;
     const a = (i * Math.PI) / 250,
       r = hill ? 0.013 : 0.007;
     const x =
       r * (Math.cos(a) + 0.24 * Math.sin(3 * a) + 0.07 * Math.cos(8 * a));
     const y =
       r * (Math.sin(a) + 0.16 * Math.cos(4 * a) + 0.06 * Math.sin(11 * a));
-    return `<trkpt lat="${y}" lon="${x}"><ele>${hill ? 120 - 65 * Math.cos(a * 2) : 10}</ele><time>${new Date(1700000000000 + (hill ? 6000 : 3200) * i).toISOString()}</time></trkpt>`;
+    const elevation =
+      kind === "climb"
+        ? 25 + progress * 190
+        : kind === "descent"
+          ? 240 - progress * 200
+          : kind === "repeats"
+            ? 35 + ((1 - Math.cos(progress * Math.PI * 8)) / 2) * 72
+            : kind === "ridge"
+              ? 120 - 65 * Math.cos(a * 2)
+              : 10;
+    const interval =
+      kind === "park"
+        ? 3200
+        : kind === "ridge"
+          ? 6000
+          : kind === "climb"
+            ? 6500
+            : kind === "descent"
+              ? 5400
+              : 7000;
+    return `<trkpt lat="${y}" lon="${x}"><ele>${elevation.toFixed(1)}</ele><time>${new Date(1700000000000 + interval * i).toISOString()}</time></trkpt>`;
   });
   return new File(
     ["<gpx><trk><trkseg>", ...points, "</trkseg></trk></gpx>"],
-    hill ? "ridge.gpx" : "park.gpx",
+    `${kind}.gpx`,
   );
 }
 export function RecordArt() {
@@ -228,17 +253,56 @@ export function Home({
       </section>
       <section className="examples">
         <h2>Try a sample run</h2>
-        {["Park loop", "Ridge run"].map((name, i) => (
-          <button key={name} onClick={() => load(example(!!i), energy)}>
+        {[
+          {
+            name: "Park loop",
+            kind: "park" as const,
+            note: "Flat",
+            duration: "26:40",
+            spoken: "26 minutes 40 seconds",
+          },
+          {
+            name: "Ridge run",
+            kind: "ridge" as const,
+            note: "Rolling terrain",
+            duration: "50:00",
+            spoken: "50 minutes",
+          },
+          {
+            name: "Long climb",
+            kind: "climb" as const,
+            note: "Steady ascent",
+            duration: "54:10",
+            spoken: "54 minutes 10 seconds",
+          },
+          {
+            name: "Long descent",
+            kind: "descent" as const,
+            note: "Steady descent",
+            duration: "45:00",
+            spoken: "45 minutes",
+          },
+          {
+            name: "Climbing repeats",
+            kind: "repeats" as const,
+            note: "Four climbs",
+            duration: "58:20",
+            spoken: "58 minutes 20 seconds",
+          },
+        ].map((sample) => (
+          <button
+            key={sample.kind}
+            onClick={() => load(example(sample.kind), energy)}
+          >
             <span>
-              {name}
-              <small>{i ? "Hilly" : "Flat"}</small>
+              {sample.name}
+              <small>{sample.note}</small>
             </span>
             <time
-              aria-label={`Sample elapsed time ${i ? "50 minutes" : "26 minutes 40 seconds"}`}
-              dateTime={i ? "PT50M" : "PT26M40S"}
+              aria-label={`Sample elapsed time ${sample.spoken}`}
+              dateTime={`PT${sample.duration.replace(":", "M")}S`}
             >
-              {i ? "50:00" : "26:40"}
+              {sample.duration}
             </time>
             <ChevronRight size={20} aria-hidden="true" />
           </button>

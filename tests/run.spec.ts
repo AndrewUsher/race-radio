@@ -3,6 +3,16 @@ import { readFileSync } from "node:fs";
 test("landing", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/Race Radio/);
+  for (const name of [
+    "Park loop",
+    "Ridge run",
+    "Long climb",
+    "Long descent",
+    "Climbing repeats",
+  ])
+    await expect(
+      page.getByRole("button", { name: new RegExp(name) }),
+    ).toBeVisible();
 });
 test("drop, recover, listen, save and replace", async ({ page }) => {
   await page.goto("/");
