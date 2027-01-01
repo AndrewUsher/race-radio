@@ -70,3 +70,7 @@ test("longitude bounds", () => {
 test("malformed elevation handling", () => {
   expect(parse(hill.replace("<ele>12</ele>", "<ele>high</ele>")).segments[0][0].ele).toBeUndefined();
 });
+
+test("extreme elevation handling", () => {
+  expect(parse(hill.replace("<ele>12</ele>", "<ele>10000</ele>")).segments[0][0].ele).toBeUndefined();
+});
